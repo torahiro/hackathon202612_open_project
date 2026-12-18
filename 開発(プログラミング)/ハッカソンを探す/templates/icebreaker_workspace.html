@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}アイスブレイク — チーム{% endblock %}
+{% block body_class %}baton-workspace{% endblock %}
+{% block baton_workspace_id %}{{ team_id }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/base.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/views.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='baton-theme.css') }}" />
+{% endblock %}
+
+{% block content %}
+  <p class="mb-3">
+    <a class="back-link" href="{{ url_for('baton_ui.workspace', team_id=team_id) }}">← チーム開発ボードに戻る</a>
+  </p>
+  <div class="baton-content">
+    <div class="wrap">
+      <header>
+        <p class="sub">TEAM BUILDING</p>
+        <h1>共通点さがしゲーム</h1>
+        <p class="sub">今日のお題に答えて、チームの意外な共通点を見つけましょう。</p>
+      </header>
+
+      <section class="card mb-4" aria-labelledby="icebreaker-prompt-title">
+        <h2 id="icebreaker-prompt-title">今日のお題</h2>
+        <p class="h3">{{ prompt }}</p>
+        <p class="hint">チーム共通のお題です。回答はチーム内で共有され、今日のお題は毎日変わります。7日より古い回答はこの画面を開いた際に削除されます。</p>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h2>遊び方</h2>
+          <ol>
+            <li>各自がお題に回答します。答えにくい場合は「パス」できます。</li>
+            <li>みんなの回答から、チームの共通点をひとつ探します。</li>
+            <li>見つけた共通点をもとに、チームの合言葉を作ってみましょう。</li>
+          </ol>
+          <form method="POST" action="{{ url_for('baton_ui.icebreaker', team_id=team_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ icebreaker_csrf_token }}">
+            <label for="response">あなたの回答（280文字以内）</label>
+            <textarea id="response" name="response" maxlength="280" placeholder="例：使う人が思わず笑顔になるアプリを作りたい！">{% if answer and answer.response != "パスします" %}{{ answer.response }}{% endif %}</textarea>
+            <div class="row mt-3">
+              <button class="pri" type="submit" name="action" value="answer">{% if answer %}回答を更新{% else %}回答を共有{% endif %}</button>
+              <button class="sec" type="submit" name="action" value="pass">今回はパス</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>みんなの回答</h2>
+          <p class="hint" id="icebreaker-progress" aria-live="polite">{{ answers|length }}人が回答済み</p>
+          <ul class="dl" id="icebreaker-answers" aria-live="polite">
+            {% for entry in answers %}
+              <li><strong>{{ entry.name }}{% if entry.is_self %}（あなた）{% endif %}</strong><br>{{ entry.response }}</li>
+            {% else %}
+              <li class="empty">最初の回答を待っています。投稿後は自動で更新されます。</li>
+            {% endfor %}
+          </ul>
+          <p class="hint mt-3 mb-0" id="icebreaker-sync-status">他のメンバーの回答を自動で確認しています。</p>
+        </div>
+      </section>
+
+      <p class="empty mt-4">個人情報や答えたくない内容は書かず、気軽に楽しんでください。</p>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script type="module" src="{{ url_for('baton_ui.static', filename='js/icebreaker.js') }}"></script>
+{% endblock %}

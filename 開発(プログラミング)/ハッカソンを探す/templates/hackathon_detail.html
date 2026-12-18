@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} — ハッカソン{% endblock %}
+
+{% block content %}
+  <p><a href="{{ url_for('index') }}">← 一覧に戻る</a></p>
+  <nav aria-label="大会参加の手順">
+    <ol class="flow-steps">
+      <li><a href="{{ url_for('index') }}">1. 大会を選ぶ</a></li>
+      <li aria-current="step">2. 内容を確認する</li>
+      <li>3. {{ "参加状況を管理する" if event_type == "internal" and is_organizer else ("このアプリで申し込む" if event_type == "internal" else "公式ページで申し込む") }}</li>
+    </ol>
+  </nav>
+  <article class="card shadow-sm">
+    <div class="card-body p-4">
+      <span class="badge text-bg-secondary mb-2">
+        {{ "主催大会" if event_type == "internal" else "外部大会" }}
+      </span>
+      <h1 class="h3">{{ event.title }}</h1>
+      <dl class="row mt-4">
+        <dt class="col-sm-3">開始日</dt>
+        <dd class="col-sm-9">{{ event.hizuke }}{% if event.zikann %} {{ event.zikann }}{% endif %}</dd>
+        {% if event.event_format %}
+          <dt class="col-sm-3">開催形式</dt>
+          <dd class="col-sm-9">{{ {"online": "オンライン", "offline": "オフライン", "hybrid": "ハイブリッド"}.get(event.event_format, event.event_format) }}</dd>
+        {% endif %}
+        {% if event.theme %}
+          <dt class="col-sm-3">テーマ</dt>
+          <dd class="col-sm-9">{{ event.theme }}</dd>
+        {% endif %}
+        {% if event.technologies %}
+          <dt class="col-sm-3">使用技術</dt>
+          <dd class="col-sm-9">{{ event.technologies }}</dd>
+        {% endif %}
+        {% if event.demoday %}
+          <dt class="col-sm-3">発表日</dt>
+          <dd class="col-sm-9">{{ event.demoday }}</dd>
+        {% endif %}
+        {% if event_type == "internal" and event.submission_deadline %}
+          <dt class="col-sm-3">提出締切</dt>
+          <dd class="col-sm-9">{{ event.submission_deadline }}</dd>
+        {% endif %}
+        {% if event.syou %}
+          <dt class="col-sm-3">賞・特典</dt>
+          <dd class="col-sm-9">{{ event.syou }}</dd>
+        {% endif %}
+      </dl>
+      <aside class="beginner-note" aria-label="次にすること">
+        {% if event_type == "internal" and is_organizer %}
+          <strong>次にすること：</strong>
+          主催者向けの管理画面で、申し込み状況や大会情報を確認できます。
+          <a href="{{ url_for('manage_taikai', event_id=event.id) }}">大会管理へ進む</a>
+        {% elif event_type == "internal" %}
+          <strong>次にすること：</strong>
+          参加条件を確認し、ページ下部の「エントリー」から個人またはチームで申し込みます。
+          {% if not is_organizer %}
+            <a href="#entry-form">エントリー欄へ進む</a>
+          {% endif %}
+        {% else %}
+          <strong>次にすること：</strong>
+          この大会の申し込みは主催者の公式ページで行います。
+          参加方法を確認してください。
+          {% if event.external_url %}
+            <a class="btn btn-outline-primary mt-2" href="{{ event.external_url }}" target="_blank" rel="noopener noreferrer">
+              公式ページを開く（別タブ）
+            </a>
+          {% else %}
+            <p class="mb-0 mt-2">公式ページのURLはまだ登録されていません。</p>
+          {% endif %}
+        {% endif %}
+      </aside>
+      <h2 class="h5 mt-4">概要</h2>
+      <p>{{ event.gaiyou }}</p>
+      {% if event.taikai_ruuru %}
+        <h2 class="h5 mt-4">ルール・参加条件</h2>
+        <p>{{ event.taikai_ruuru }}</p>
+      {% endif %}
+      {% if event_type == "internal" and is_organizer %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('manage_taikai', event_id=event.id) }}">
+          大会を管理
+        </a>
+      {% elif event_type == "external" and is_organizer %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('edit_external_event', event_id=event.id) }}">
+          外部大会情報を編集
+        </a>
+        <form class="d-inline" method="POST" action="{{ url_for('delete_external_event', event_id=event.id) }}">
+          {{ delete_form.csrf_token }}
+          <label class="visually-hidden" for="delete-external-title">削除する大会名</label>
+          {{ delete_form.title(id="delete-external-title", class="form-control d-inline-block", style="max-width: 220px", placeholder="削除するには大会名を入力") }}
+          <button class="btn btn-outline-danger" type="submit">外部大会を削除</button>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+
+  {% if event_type == "internal" %}
+    <section class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5">賞・特典</h2>
+        {% if prizes %}
+          <ul class="mb-0">
+            {% for prize in prizes %}
+              <li>
+                {{ prize.title }}
+                {% if prize.amount %}（{{ "{:,}".format(prize.amount) }}円）{% endif %}
+                {% if prize.reward_detail %}：{{ prize.reward_detail }}{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-secondary mb-0">賞・特典の情報はありません。</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if winners %}
+      <section class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+          <h2 class="h5">受賞結果</h2>
+          <ul class="mb-0">
+            {% for winner in winners %}
+              <li class="mb-2">
+                <strong>{{ winner.prize_title }}：</strong>
+                {{ winner.product_title }}（{{ winner.entrant_name }}）
+                {% if winner.comment %}<div>{{ winner.comment }}</div>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5" id="entry-form">エントリー</h2>
+        {% if session.get("user_id") %}
+          <p class="text-secondary">個人で参加する場合は「個人」、チームで申し込む場合は「チーム」を選んでください。チーム申込には参加が確定したチームが必要です。</p>
+          <form method="POST" action="{{ url_for('create_entry', event_id=event.id) }}">
+            {{ entry_form.csrf_token }}
+            <div class="mb-3">
+              <label for="entry_category" class="form-label">{{ entry_form.entry_category.label.text }}</label>
+              {{ entry_form.entry_category(id="entry_category", class="form-select") }}
+            </div>
+            <div class="mb-3">
+              <label for="team_id" class="form-label">{{ entry_form.team_id.label.text }}</label>
+              {{ entry_form.team_id(id="team_id", class="form-select") }}
+              <div class="form-text">チーム申込には、参加確定済みの所属チームが必要です。</div>
+            </div>
+            <div class="mb-3">
+              <label for="motivation" class="form-label">{{ entry_form.motivation.label.text }}</label>
+              {{ entry_form.motivation(id="motivation", class="form-control", rows="3", placeholder="意気込み（任意）") }}
+            </div>
+            {{ entry_form.submit(class="btn btn-primary") }}
+          </form>
+        {% else %}
+          <p>申し込みにはアカウントが必要です。ログインまたは新規登録をしてから、この大会の詳細ページに戻って申し込んでください。</p>
+          <a class="btn btn-primary" href="{{ url_for('login') }}">ログインして続ける</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('register') }}">アカウントを作成</a>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if approved_entries %}
+      <section class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+          <h2 class="h5">承認済みエントリーの成果物</h2>
+          <ul class="mb-0">
+            {% for entry in approved_entries %}
+              <li>
+                <a href="{{ url_for('submit_work', entry_id=entry.id) }}">
+                  {{ "個人" if entry.entry_category == "individual" else "チーム" }}エントリー #{{ entry.id }}の提出・編集
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+    {% endif %}
+  {% else %}
+    <div class="alert alert-info mt-4" role="status">
+      外部大会への参加申込は、公式ページから行ってください。
+    </div>
+  {% endif %}
+{% endblock %}

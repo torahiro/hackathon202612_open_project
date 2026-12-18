@@ -1,0 +1,10 @@
+__pycache__/
+baton.db
+instance/.flask-secret-key
+instance/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example

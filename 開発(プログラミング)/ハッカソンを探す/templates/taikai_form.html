@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — ハッカソン{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm mx-auto" style="max-width: 760px;">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-4">{{ page_title }}</h1>
+      {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+          入力内容を確認してください。
+          <ul class="mb-0">
+            {% for errors in form.errors.values() %}
+              {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+          <label for="title" class="form-label">{{ form.title.label.text }}</label>
+          {{ form.title(id="title", class="form-control") }}
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="hizuke" class="form-label">{{ form.hizuke.label.text }}</label>
+            {{ form.hizuke(id="hizuke", class="form-control") }}
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="zikann" class="form-label">{{ form.zikann.label.text }}</label>
+            {{ form.zikann(id="zikann", class="form-control") }}
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="demoday" class="form-label">{{ form.demoday.label.text }}</label>
+            {{ form.demoday(id="demoday", class="form-control") }}
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="event_format" class="form-label">{{ form.event_format.label.text }}</label>
+            {{ form.event_format(id="event_format", class="form-select") }}
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="theme" class="form-label">{{ form.theme.label.text }}</label>
+            {{ form.theme(id="theme", class="form-control") }}
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="technologies" class="form-label">{{ form.technologies.label.text }}</label>
+            {{ form.technologies(id="technologies", class="form-control", placeholder="Python, Flask") }}
+            <div class="form-text">複数ある場合はカンマ区切りで入力できます。</div>
+          </div>
+        </div>
+        <div class="form-check mb-3">
+          {{ form.has_prize(id="has_prize", class="form-check-input") }}
+          <label for="has_prize" class="form-check-label">{{ form.has_prize.label.text }}</label>
+        </div>
+        <div class="mb-3">
+          <label for="submission_deadline" class="form-label">{{ form.submission_deadline.label.text }}</label>
+          {{ form.submission_deadline(id="submission_deadline", class="form-control") }}
+          <div class="form-text">未設定の場合は提出締切を設けません。</div>
+        </div>
+        <div class="form-check mb-3">
+          {{ form.is_published(id="is_published", class="form-check-input") }}
+          <label for="is_published" class="form-check-label">{{ form.is_published.label.text }}</label>
+          <div class="form-text">未公開の大会は一般の一覧や参加者には表示されません。</div>
+        </div>
+        <div class="mb-3">
+          <label for="gaiyou" class="form-label">{{ form.gaiyou.label.text }}</label>
+          {{ form.gaiyou(id="gaiyou", class="form-control", rows="4") }}
+        </div>
+        <div class="mb-3">
+          <label for="taikai_ruuru" class="form-label">{{ form.taikai_ruuru.label.text }}</label>
+          {{ form.taikai_ruuru(id="taikai_ruuru", class="form-control", rows="4") }}
+        </div>
+        <div class="mb-3">
+          <label for="syou" class="form-label">{{ form.syou.label.text }}</label>
+          {{ form.syou(id="syou", class="form-control", rows="3") }}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('organizer_dashboard') }}">戻る</a>
+      </form>
+    </div>
+  </div>
+{% endblock %}

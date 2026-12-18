@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}チームゲーム — バトン{% endblock %}
+{% block body_class %}baton-workspace{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/base.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/views.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='baton-theme.css') }}" />
+{% endblock %}
+
+{% block content %}
+  <p class="mb-3">
+    <a class="back-link" href="{{ url_for('baton_ui.workspace', team_id=team_id) }}">← チーム開発ボードに戻る</a>
+  </p>
+  <div class="baton-content">
+    <div class="wrap">
+      <header>
+        <p class="sub">TEAM GAMES</p>
+        <h1>チームゲームコーナー</h1>
+        <p class="sub">開発の合間に、チームの仲を深めるゲームを楽しみましょう。</p>
+      </header>
+
+      <section class="rgrid" aria-label="ゲーム一覧">
+        <article class="card">
+          <h2>今日のチームクイズ</h2>
+          <p>ハッカソンや開発にまつわる5問に挑戦。回答後に答え合わせとチーム内ランキングが見られます。</p>
+          <a class="pri" href="{{ url_for('baton_ui.quiz', team_id=team_id) }}">クイズを始める</a>
+        </article>
+        <article class="card">
+          <h2>ワンナイト人狼</h2>
+          <p>3〜8人で遊ぶ短い正体推理ゲーム。議論して投票し、役職は投票が終わるまで本人だけが確認できます。</p>
+          <a class="pri" href="{{ url_for('baton_ui.werewolf', team_id=team_id) }}">人狼ロビーへ</a>
+        </article>
+        <article class="card">
+          <h2>共通点さがし</h2>
+          <p>今日のお題に答えて、みんなの回答からチームの共通点を見つけましょう。</p>
+          <a class="sec" href="{{ url_for('baton_ui.icebreaker', team_id=team_id) }}">共通点さがしを遊ぶ</a>
+        </article>
+      </section>
+    </div>
+  </div>
+{% endblock %}

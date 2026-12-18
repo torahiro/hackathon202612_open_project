@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — ハッカソン{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm mx-auto" style="max-width: 720px;">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-4">{{ page_title }}</h1>
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          {% for errors in form.errors.values() %}
+            {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+          <label for="title" class="form-label">{{ form.title.label.text }}</label>
+          {{ form.title(id="title", class="form-control") }}
+        </div>
+        <div class="mb-3">
+          <label for="prize-type" class="form-label">{{ form.prize_type.label.text }}</label>
+          {{ form.prize_type(id="prize-type", class="form-select") }}
+        </div>
+        <div class="mb-3">
+          <label for="amount" class="form-label">{{ form.amount.label.text }}</label>
+          {{ form.amount(id="amount", class="form-control", min="0") }}
+        </div>
+        <div class="mb-3">
+          <label for="winner-count" class="form-label">{{ form.winner_count.label.text }}</label>
+          {{ form.winner_count(id="winner-count", class="form-control", min="1") }}
+        </div>
+        <div class="mb-3">
+          <label for="reward-detail" class="form-label">{{ form.reward_detail.label.text }}</label>
+          {{ form.reward_detail(id="reward-detail", class="form-control", rows="3") }}
+        </div>
+        {{ form.submit(class="btn btn-primary", value="賞を保存") }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('manage_taikai', event_id=event_id) }}">戻る</a>
+      </form>
+    </div>
+  </div>
+{% endblock %}

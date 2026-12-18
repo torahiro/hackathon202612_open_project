@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}主催者メニュー — ハッカソン{% endblock %}
+
+{% block content %}
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">ORGANIZER WORKSPACE</p>
+      <h1>主催者メニュー</h1>
+      <p>大会の公開設定、参加者、賞、提出物をまとめて管理できます。</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('create_taikai') }}">＋ 大会を作成</a>
+  </section>
+
+  <aside class="beginner-note" aria-label="大会運営の進め方">
+    <strong>大会運営の基本：</strong>
+    大会を作成 → 内容を確認して公開 → 申し込みや提出物を管理 → 受賞結果を登録。
+    各大会の運営ページから順に進められます。
+    <a href="{{ url_for('user_guide') }}">詳しい使い方</a>
+  </aside>
+
+  <section class="mb-5">
+    <div class="section-heading">
+      <div>
+        <h2 class="h5 mb-0">1. 主催する大会</h2>
+        <p class="form-text mb-0">大会名を選ぶと、申し込み・賞・提出物を管理できます。</p>
+      </div>
+      <span class="text-secondary small">{{ events|length }}件</span>
+    </div>
+  {% if events %}
+    <div class="list-group app-list">
+      {% for event in events %}
+        <a class="list-group-item list-group-item-action" href="{{ url_for('manage_taikai', event_id=event.id) }}">
+          <span class="d-flex flex-wrap align-items-center gap-2">
+            <strong>{{ event.title }}</strong>
+            <span class="badge {{ 'text-bg-success' if event.is_published else 'text-bg-secondary' }}">
+              {{ "公開中" if event.is_published else "下書き" }}
+            </span>
+          </span>
+          <span class="event-meta mt-2">開始 {{ event.hizuke }}　／　発表 {{ event.demoday }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body">
+        <p class="mb-3">主催する大会はまだありません。まず大会の基本情報を登録し、下書きで内容を確認してから公開します。</p>
+        <a class="btn btn-primary" href="{{ url_for('create_taikai') }}">最初の大会を作成する</a>
+      </div>
+    </div>
+  {% endif %}
+  </section>
+
+  <section>
+  <div class="section-heading">
+    <div>
+      <h2 class="h5 mb-0">2. 外部大会の掲載</h2>
+      <p class="form-text mb-0">別の主催者が開催する大会を紹介する機能です。掲載は管理者のみ行えます。</p>
+    </div>
+    {% if is_admin %}
+      <a class="btn btn-outline-primary" href="{{ url_for('create_external_event') }}">外部大会を掲載</a>
+    {% endif %}
+  </div>
+  {% if external_events %}
+    <div class="list-group app-list">
+      {% for event in external_events %}
+        <a class="list-group-item list-group-item-action" href="{{ url_for('edit_external_event', event_id=event.id) }}">
+          <strong>{{ event.title }}</strong>
+          <span class="event-meta mt-2">開始 {{ event.hizuke }}{% if event.demoday %}　／　発表 {{ event.demoday }}{% endif %}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-secondary">掲載した外部大会はありません。</p>
+  {% endif %}
+  </section>
+{% endblock %}

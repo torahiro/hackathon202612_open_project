@@ -1,0 +1,12 @@
+/* 色・文字・ボタンなど全体で共通のスタイル */
+:root{color-scheme:light dark;--bg:#0b1433;--pane:light-dark(#ffffff,#141e45);--ink2:light-dark(#18203d,#e8ecff);--mut:light-dark(#5b6382,#9aa3c7);--line:light-dark(#dde2f2,#26326a);--soft:light-dark(#f2f4fb,#1b2657);--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--on:#e8ecff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "Red Hat Text","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans JP",sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 16px;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

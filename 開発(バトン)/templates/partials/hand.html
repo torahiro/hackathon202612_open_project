@@ -1,0 +1,32 @@
+<section class="view" id="v-hand" hidden>
+  <div class="hgrid">
+    <form class="card" id="hform">
+      <h2>引き継ぎカードを書く</h2>
+      <p class="hint">交代・休憩・その日の作業終わりに30秒で。空欄があっても出せます。</p>
+      <div class="two">
+        <div><label for="hfrom">書く人</label><select id="hfrom"></select></div>
+        <div><label for="hto">渡す相手</label><select id="hto"></select></div>
+      </div>
+      <label for="hdone">やったこと</label>
+      <textarea id="hdone" placeholder="例:投稿APIとDBのテーブルを作成"></textarea>
+      <label for="hwip">途中のこと</label>
+      <textarea id="hwip" placeholder="例:画像アップロードはローカル保存まで"></textarea>
+      <label for="hstuck">ハマったこと・試してダメだったこと</label>
+      <textarea id="hstuck" placeholder="例:CORSエラー。flask-corsで解決"></textarea>
+      <div class="chips" id="hchips"></div>
+      <div class="similar" id="hsim" hidden></div>
+      <label for="hnext">次にやること</label>
+      <textarea id="hnext" placeholder="例:フロントから投稿APIを呼ぶ"></textarea>
+      <label for="hbr">ブランチ・関連ファイル</label>
+      <input id="hbr" placeholder="例:feature/post-api">
+      <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="pri">引き継ぎを出す</button></div>
+    </form>
+    <div>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="font-size:22px">届いている引き継ぎ</h2>
+        <select id="hfilter" aria-label="宛先で絞り込み" style="width:auto"></select>
+      </div>
+      <div id="hlist"></div>
+    </div>
+  </div>
+</section>

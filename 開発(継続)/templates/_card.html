@@ -1,0 +1,32 @@
+<article class="card">
+  <div class="card-head">
+    <a class="user" href="{{ url_for('user_page', username=a.username) }}">@{{ a.username }}</a>
+    <span class="badge s-{{ a.status }}">{{ STATUSES[a.status] }}</span>
+    {% if a.demo_url %}
+      {% if a.is_live == 1 %}<span class="badge live">稼働中</span>
+      {% elif a.is_live == 0 %}<span class="badge down">停止中</span>
+      {% else %}<span class="badge">⚪ 未確認</span>{% endif %}
+    {% endif %}
+    <span class="muted">{{ a.created_at }}</span>
+  </div>
+  <a class="card-title" href="{{ url_for('detail', app_id=a.id) }}">{{ a.title }}</a>
+  <p>{{ a.summary }}</p>
+  <div class="tags">
+    {% if a.hackathon %}<span class="tag">🏁 {{ a.hackathon }}</span>{% endif %}
+    {% if a.platform %}<span class="tag"> {{ a.platform }}</span>{% endif %}
+    {% for t in a.tech.split(',') if t.strip() %}<span class="tag">{{ t.strip() }}</span>{% endfor %}
+  </div>
+  {% if a.status in ('paused', 'handoff') and a.like_count >= REVIVE_GOAL %}
+    <p class="revive-note"> {{ a.like_count }}人が使いたがっています。復活のチャンス!</p>
+  {% endif %}
+  <div class="actions">
+    <form method="post" action="{{ url_for('like', app_id=a.id) }}">
+      <button class="like {% if a.liked %}on{% endif %}" title="このアプリを使いたい">
+        {% if a.liked %}🙋 使いたい済{% else %}🙋 使いたい{% endif %} <b>{{ a.like_count }}</b>
+      </button>
+    </form>
+    <a class="reply-link" href="{{ url_for('detail', app_id=a.id) }}#replies">💬 リプ {{ a.reply_count }}</a>
+    {% if a.demo_url %}<a class="try" href="{{ a.demo_url }}" target="_blank" rel="noopener">▶ アプリを開く</a>{% endif %}
+    {% if a.baton_url %}<a class="to-baton" href="{{ a.baton_url }}" target="_blank" rel="noopener" title="このアプリを引き継ぎ、継続開発を行うため、ログを書いたものを共有すると良いです。">開く</a>{% endif %}
+  </div>
+</article>

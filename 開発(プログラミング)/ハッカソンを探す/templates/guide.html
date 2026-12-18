@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}使い方ガイド — ハッカソンを探す{% endblock %}
+
+{% block content %}
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">GETTING STARTED</p>
+      <h1>使い方ガイド</h1>
+      <p>初めての方も、画面の案内に沿って進めれば大丈夫です。参加する方・主催する方それぞれの使い方を紹介します。</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('index') }}">大会を探す</a>
+  </section>
+
+  <section class="mb-5" aria-labelledby="participant-guide-title">
+    <h2 class="h3 mb-3" id="participant-guide-title">大会に参加する方</h2>
+    <div class="guide-steps">
+      <article class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">1</span>
+        <div>
+          <h3>大会を探す</h3>
+          <p>「大会を探す」で、キーワードや開催形式、日程、テーマ、使用技術などから大会を絞り込めます。気になる大会名を選ぶと詳細を確認できます。</p>
+        </div>
+      </article>
+      <article class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">2</span>
+        <div>
+          <h3>詳細を確認して申し込む</h3>
+          <p>大会の詳細ページで日程・ルール・賞を確認してください。主催大会はこのアプリから申し込み、外部大会は公式ページから申し込みます。</p>
+        </div>
+      </article>
+      <article class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">3</span>
+        <div>
+          <h3>チームを作る・参加する</h3>
+          <p>「チーム」から新しいチームを作るか、募集中のチームに参加を申請します。申請はリーダーが承認すると参加確定です。「参加中のチーム」からいつでも確認できます。</p>
+        </div>
+      </article>
+      <article class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">4</span>
+        <div>
+          <h3>チーム開発ボードを使う</h3>
+          <p>参加確定後、チームページの「チーム開発ボードを開く」から、役割・TODO・困りごと・ミーティングの記録を共有できます。</p>
+        </div>
+      </article>
+    </div>
+    <a class="btn btn-primary mt-3" href="{{ url_for('team_list') }}">チームを見てみる</a>
+  </section>
+
+  <section class="mb-5" aria-labelledby="organizer-guide-title">
+    <h2 class="h3 mb-3" id="organizer-guide-title">大会を主催する方</h2>
+    <div class="guide-steps">
+      <article class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">1</span>
+        <div>
+          <h3>大会を作成して公開する</h3>
+          <p>「主催者」から大会名、日程、参加条件を登録します。下書きの間は一般の一覧に表示されません。内容を確認してから公開してください。</p>
+        </div>
+      </article>
+      <article class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">2</span>
+        <div>
+          <h3>申し込み・賞・提出物を管理する</h3>
+          <p>大会の運営ページで申込状況を確認し、賞や提出締切を設定できます。参加者は同じページから成果物を提出します。</p>
+        </div>
+      </article>
+      <article class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">3</span>
+        <div>
+          <h3>結果を登録する</h3>
+          <p>提出された成果物を確認し、設定した賞に受賞者を登録します。</p>
+        </div>
+      </article>
+    </div>
+    <a class="btn btn-outline-primary mt-3" href="{{ url_for('organizer_dashboard') }}">主催者メニューへ</a>
+  </section>
+
+  <section class="card" aria-labelledby="terms-title">
+    <div class="card-body">
+      <h2 class="h3" id="terms-title">画面に出てくる言葉</h2>
+      <dl class="guide-terms mb-0">
+        <dt>主催大会</dt>
+        <dd>このアプリ上で主催者が運営する大会です。詳細ページから申し込みます。</dd>
+        <dt>外部大会</dt>
+        <dd>別の主催者が開催する大会です。詳細を確認し、参加申し込みは公式ページで行います。</dd>
+        <dt>申請中</dt>
+        <dd>チームへの参加を申し込んで、リーダーの確認を待っている状態です。</dd>
+        <dt>参加中</dt>
+        <dd>チームへの参加が確定した状態です。チームページや開発ボードを利用できます。</dd>
+        <dt>成果物</dt>
+        <dd>大会で作った作品のことです。紹介文、ソースコード、デモ、スライドなどを登録できます。</dd>
+      </dl>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}{{ team.name }} — チーム{% endblock %}
+
+{% block content %}
+  <p class="mb-3"><a class="back-link" href="{{ url_for('team_list') }}">← チーム募集に戻る</a></p>
+  <article class="card shadow-sm">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <h1 class="h3">{{ team.name }}</h1>
+        {% if team.is_recruiting %}
+          <span class="badge text-bg-primary">募集中</span>
+        {% else %}
+          <span class="badge text-bg-secondary">募集停止中</span>
+        {% endif %}
+      </div>
+      <p>参加大会：
+        {% if event_id %}
+          <a href="{{ url_for('hackathon_detail', event_type=event_type, event_id=event_id) }}">{{ event_title }}</a>
+        {% else %}
+          大会未設定
+        {% endif %}
+      </p>
+      {% if team.description %}<p>{{ team.description }}</p>{% endif %}
+      {% if team.recruiting_role %}
+        <p><strong>募集役割：</strong>{{ team.recruiting_role }}</p>
+      {% endif %}
+
+      {% if session.get("user_id") and not membership and team.is_recruiting %}
+        <p class="beginner-note">
+          参加するには申請が必要です。リーダーが承認すると、チームのメンバーとして参加できます。
+        </p>
+        <form method="POST" action="{{ url_for('request_team_membership', team_id=team.id) }}">
+          {{ action_form.csrf_token }}
+          <button class="btn btn-primary" type="submit">加入を申請</button>
+        </form>
+      {% elif membership and membership.status == "requested" %}
+        <p class="alert alert-warning mb-0">加入申請中です。リーダーの承認をお待ちください。</p>
+      {% elif membership and membership.status == "joined" %}
+        <p class="text-success mb-0">このチームに参加しています。</p>
+        <p class="form-text">開発の記録やTODOを共有する場合は、チーム開発ボードを開いてください。</p>
+        <a class="btn btn-primary mt-3" href="{{ url_for('baton_ui.workspace', team_id=team.id) }}">
+          チーム開発ボードを開く
+        </a>
+      {% elif not session.get("user_id") and team.is_recruiting %}
+        <p><a href="{{ url_for('login') }}">ログイン</a>すると加入を申請できます。</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <section class="card shadow-sm mt-4">
+    <div class="card-body p-4">
+      <h2 class="h5">メンバー</h2>
+      {% if members %}
+        <ul class="list-group list-group-flush member-list">
+          {% for member in members %}
+            <li class="list-group-item px-0">
+              <div class="member-row d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="member-main">
+                  <a href="{{ url_for('member_profile', member_id=member.user_id) }}"><strong>{{ member.name }}</strong></a>
+                  <span class="badge text-bg-secondary">{{ "リーダー" if member.role == "leader" else "メンバー" }}</span>
+                  {% if member.part %}<span class="text-secondary">担当：{{ member.part }}</span>{% endif %}
+                </div>
+                {% if is_leader and member.role != "leader" %}
+                  <form class="d-flex gap-2" method="POST" action="{{ url_for('update_team_member_part', team_id=team.id, user_id=member.user_id) }}">
+                    {{ part_form.csrf_token }}
+                    <label class="visually-hidden" for="part-{{ member.user_id }}">担当</label>
+                    <input id="part-{{ member.user_id }}" name="part" class="form-control form-control-sm" maxlength="50" value="{{ member.part or '' }}" placeholder="担当">
+                    <button class="btn btn-sm btn-outline-primary" type="submit">更新</button>
+                  </form>
+                {% endif %}
+                {% if is_leader %}
+                  <form class="d-flex flex-wrap gap-2" method="POST" action="{{ url_for('update_team_member_role', team_id=team.id, user_id=member.user_id) }}">
+                    {{ member_role_form.csrf_token }}
+                    <label class="visually-hidden" for="role-{{ member.user_id }}">チーム内の役割</label>
+                    <select id="role-{{ member.user_id }}" name="role" class="form-select form-select-sm">
+                      <option value="leader" {% if member.role == "leader" %}selected{% endif %}>リーダー</option>
+                      <option value="member" {% if member.role == "member" %}selected{% endif %}>メンバー</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit">役割変更</button>
+                  </form>
+                  {% if member.role != "leader" %}
+                    <form method="POST" action="{{ url_for('remove_team_member', team_id=team.id, user_id=member.user_id) }}">
+                      {{ action_form.csrf_token }}
+                      <button class="btn btn-sm btn-outline-danger" type="submit">メンバー削除</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary mb-0">メンバーはいません。</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if is_leader %}
+    <section class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5">招待コード</h2>
+        <p class="text-secondary">このコードを共有すると、受け取った人はチームに参加できます。</p>
+        <div class="invite-code"><code>{{ team.invite_code }}</code></div>
+        <form class="mt-3" method="POST" action="{{ url_for('regenerate_team_invite_code', team_id=team.id) }}">
+          {{ action_form.csrf_token }}
+          <button class="btn btn-sm btn-outline-danger" type="submit">招待コードを再発行</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5">募集設定</h2>
+        <form method="POST" action="{{ url_for('update_team_settings', team_id=team.id) }}">
+          {{ settings_form.csrf_token }}
+          <div class="form-check mb-3">
+            {{ settings_form.is_recruiting(id="is_recruiting", class="form-check-input") }}
+            <label for="is_recruiting" class="form-check-label">{{ settings_form.is_recruiting.label.text }}</label>
+          </div>
+          <div class="mb-3">
+            <label for="recruiting_role" class="form-label">{{ settings_form.recruiting_role.label.text }}</label>
+            {{ settings_form.recruiting_role(id="recruiting_role", class="form-control") }}
+          </div>
+          {{ settings_form.submit(class="btn btn-outline-primary") }}
+        </form>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5">加入申請</h2>
+        {% if requests %}
+          <ul class="list-group list-group-flush">
+            {% for applicant in requests %}
+              <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                <strong>{{ applicant.name }}</strong>
+                <div class="d-flex gap-2">
+                  <form method="POST" action="{{ url_for('review_team_request', team_id=team.id, user_id=applicant.user_id, decision='approve') }}">
+                    {{ action_form.csrf_token }}
+                    <button class="btn btn-sm btn-success" type="submit">承認</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('review_team_request', team_id=team.id, user_id=applicant.user_id, decision='reject') }}">
+                    {{ action_form.csrf_token }}
+                    <button class="btn btn-sm btn-outline-danger" type="submit">却下</button>
+                  </form>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-secondary mb-0">未処理の加入申請はありません。</p>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

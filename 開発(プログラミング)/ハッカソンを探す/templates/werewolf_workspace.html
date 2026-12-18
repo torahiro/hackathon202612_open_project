@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}ワンナイト人狼 — チーム{% endblock %}
+{% block body_class %}baton-workspace{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/base.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/views.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='baton-theme.css') }}" />
+{% endblock %}
+
+{% block content %}
+  <p class="mb-3">
+    <a class="back-link" href="{{ url_for('baton_ui.games', team_id=request.view_args.team_id) }}">← ゲームコーナーに戻る</a>
+    {% if game %}
+      <a class="btn btn-outline-primary btn-sm ms-2" href="{{ url_for('baton_ui.werewolf', team_id=game.workspace_id) }}">最新状態に更新</a>
+    {% endif %}
+  </p>
+  <div class="baton-content">
+    <div class="wrap">
+      <header>
+        <p class="sub">ONE-NIGHT SOCIAL DEDUCTION</p>
+        <h1>ワンナイト人狼</h1>
+        <p class="sub">3〜8人向け。議論のあと全員が投票し、人狼を見つけられれば村人チームの勝ちです。</p>
+      </header>
+
+      <section class="card mb-4">
+        <h2>ゲームの流れ</h2>
+        <ol>
+          <li>ロビーを作り、3〜8人で参加します。</li>
+          <li>主催者が開始すると、各自に「人狼」か「村人」の役職が配られます。自分の役職だけが表示されます。</li>
+          <li>口頭で話し合い、各自が自分以外の人に投票します。</li>
+          <li>全員が投票すると役職と結果が公開されます。最多票が同数の場合は誰も脱落せず、人狼チームの勝ちです。</li>
+        </ol>
+      </section>
+
+      {% if not game or game.status == "finished" %}
+        <section class="card mb-4">
+          {% if game and game.status == "finished" %}
+            <h2>前回の結果：{{ winner_label }}の勝ち</h2>
+            <p>もう一度遊ぶ場合は、新しいロビーを作成してください。</p>
+          {% else %}
+            <h2>ゲームを始める</h2>
+            <p>ロビーを作ると、チームのメンバーが参加できます。</p>
+          {% endif %}
+          <form method="POST" action="{{ url_for('baton_ui.werewolf', team_id=request.view_args.team_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ werewolf_csrf_token }}">
+            <button class="pri" type="submit" name="action" value="create">人狼ロビーを作成</button>
+          </form>
+        </section>
+      {% endif %}
+
+      {% if game and game.status == "lobby" %}
+        <section class="card mb-4">
+          <h2>参加受付中（{{ players|length }} / 8人）</h2>
+          <ul class="dl">
+            {% for player in players %}<li>{{ player.name }}{% if player.user_id == game.created_by %}（主催）{% endif %}</li>{% endfor %}
+          </ul>
+          {% if can_join %}
+            <form method="POST" action="{{ url_for('baton_ui.werewolf', team_id=game.workspace_id) }}" class="mt-3">
+              <input type="hidden" name="csrf_token" value="{{ werewolf_csrf_token }}">
+              <button class="sec" type="submit" name="action" value="join">ロビーに参加</button>
+            </form>
+          {% elif not current_player %}
+            <p class="hint">ロビーが満員、または参加受付を終了しています。</p>
+          {% endif %}
+          {% if is_host %}
+            {% if can_start %}
+              <form method="POST" action="{{ url_for('baton_ui.werewolf', team_id=game.workspace_id) }}" class="mt-3">
+                <input type="hidden" name="csrf_token" value="{{ werewolf_csrf_token }}">
+                <button class="pri" type="submit" name="action" value="start">ゲームを開始する</button>
+              </form>
+            {% else %}
+              <p class="hint mt-3 mb-0">開始するにはあと{{ 3 - players|length }}人必要です（最低3人）。</p>
+            {% endif %}
+          {% endif %}
+        </section>
+      {% elif game and game.status == "discussion" %}
+        <section class="card mb-4">
+          <h2>議論・投票</h2>
+          {% if current_player %}
+            <p id="private-role" class="h3">あなたの役職：{{ current_role }}</p>
+            <p>役職は投票が終わるまで本人だけに表示されます。チームで話し合ってください。</p>
+            {% if current_player.vote_user_id is none %}
+              <form method="POST" action="{{ url_for('baton_ui.werewolf', team_id=game.workspace_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ werewolf_csrf_token }}">
+                <label for="target_user_id">人狼だと思う人に投票</label>
+                <select id="target_user_id" name="target_user_id" required>
+                  <option value="">投票先を選択</option>
+                  {% for player in players %}
+                    {% if player.user_id != session.get("user_id") %}
+                      <option value="{{ player.user_id }}">{{ player.name }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+                <button class="pri mt-3" type="submit" name="action" value="vote">投票する</button>
+              </form>
+            {% else %}
+              <p class="hint">あなたの投票を受け付けました。ほかの参加者の投票を待っています。</p>
+            {% endif %}
+          {% else %}
+            <p>このゲームには参加していません。次のゲームに参加できます。</p>
+          {% endif %}
+          <p class="empty mt-3">投票済み：{{ votes_submitted }} / {{ players|length }}人</p>
+          <a class="btn btn-outline-primary btn-sm mt-2" href="{{ url_for('baton_ui.werewolf', team_id=game.workspace_id) }}">最新状態に更新</a>
+        </section>
+      {% elif game and game.status == "finished" %}
+        <section class="card mb-4">
+          <h2>結果発表：{{ winner_label }}の勝ち</h2>
+          <ul class="dl">
+            {% for player in players %}
+              <li>
+                <strong>{{ player.name }}</strong> — {{ player.role }}
+                {% if player.eliminated %}（最多票・脱落）{% endif %}
+                ・{{ player.votes_received }}票
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

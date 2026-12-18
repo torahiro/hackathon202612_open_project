@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}チーム作成 — ハッカソン{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm mx-auto" style="max-width: 640px;">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-4">チームを作成</h1>
+      <p class="text-secondary">チームを作成すると、あなたがリーダーになります。大会とチーム名を入力し、必要なら募集設定を選んでください。</p>
+      {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+          入力内容を確認してください。
+          <ul class="mb-0">
+            {% for errors in form.errors.values() %}
+              {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+          <label for="event_key" class="form-label">{{ form.event_key.label.text }}</label>
+          {{ form.event_key(id="event_key", class="form-select") }}
+          <div class="form-text">チームで参加する予定の大会を選びます。</div>
+        </div>
+        <div class="mb-3">
+          <label for="name" class="form-label">{{ form.name.label.text }}</label>
+          {{ form.name(id="name", class="form-control", maxlength="100") }}
+        </div>
+        <div class="mb-3">
+          <label for="description" class="form-label">{{ form.description.label.text }}</label>
+          {{ form.description(id="description", class="form-control", rows="3") }}
+        </div>
+        <div class="form-check mb-3">
+          {{ form.is_recruiting(id="is_recruiting", class="form-check-input") }}
+          <label for="is_recruiting" class="form-check-label">{{ form.is_recruiting.label.text }}</label>
+          <div class="form-text">募集をオンにすると、ほかの参加者が加入を申請できます。</div>
+        </div>
+        <div class="mb-3">
+          <label for="recruiting_role" class="form-label">{{ form.recruiting_role.label.text }}</label>
+          {{ form.recruiting_role(id="recruiting_role", class="form-control", placeholder="例：デザイナー1名") }}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

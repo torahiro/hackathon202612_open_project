@@ -1,0 +1,72 @@
+User profile
+ · HTML
+{% extends "base.html" %} 
+{% block title %}{{ user.name }}のプロフィール{% endblock %} 
+{% block content %}
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">PROFILE</p>
+      <h1>{{ user.name }}</h1>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">一覧に戻る</a>
+  </section>
+ 
+  <div class="card mb-3">
+    <div class="card-body">
+      <h2 class="h6 text-secondary">自己紹介</h2>
+      <p class="mb-3">{{ user.bio or "まだ登録されていません。" }}</p>
+ 
+      <h2 class="h6 text-secondary">スキル</h2>
+      {% if user.skills %}
+        <p class="mb-3">
+          {% for skill in user.skills.replace("、", ",").split(",") if skill.strip() %}
+            <span class="badge text-bg-light border me-1">{{ skill.strip() }}</span>
+          {% endfor %}
+        </p>
+      {% else %}
+        <p class="mb-3">まだ登録されていません。</p>
+      {% endif %}
+ 
+      {% if user.github_url or user.portfolio_url %}
+        <div class="d-flex gap-2">
+          {% if user.github_url %}
+            <a class="btn btn-sm btn-outline-dark" href="{{ user.github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+          {% endif %}
+          {% if user.portfolio_url %}
+            <a class="btn btn-sm btn-outline-dark" href="{{ user.portfolio_url }}" target="_blank" rel="noopener noreferrer">ポートフォリオ</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+ 
+  <h2 class="h5 mt-4">主催している大会</h2>
+  {% if events %}
+    <div class="list-group mb-3">
+      {% for event in events %}
+        <a class="list-group-item list-group-item-action" href="{{ url_for('hackathon_detail', event_type='internal', event_id=event.id) }}">
+          {{ event.title }}
+          <span class="small text-secondary ms-2">開始 {{ event.hizuke }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-secondary">主催している大会はありません。</p>
+  {% endif %}
+ 
+  <h2 class="h5 mt-4">メンバー募集中のチーム</h2>
+  {% if teams %}
+    <div class="list-group">
+      {% for team in teams %}
+        <a class="list-group-item list-group-item-action" href="{{ url_for('team_detail', team_id=team.id) }}">
+          {{ team.name }}
+          {% if team.role == "leader" %}<span class="badge text-bg-primary ms-1">リーダー</span>{% endif %}
+          <span class="small text-secondary ms-2">{{ team.event_title }}</span>
+          {% if team.recruiting_role %}<span class="small ms-2">募集：{{ team.recruiting_role }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-secondary">メンバーを募集中のチームはありません。</p>
+  {% endif %}
+{% endblock %}

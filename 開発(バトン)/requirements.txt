@@ -1,0 +1,7 @@
+Flask>=3.0
+Flask-SQLAlchemy>=3.1
+python-dotenv>=1.0
+# 「Claudeにもっと聞く」を使うときだけ必要
+anthropic>=0.40
+# テスト用
+pytest>=8.0

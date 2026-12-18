@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ member.name }}のプロフィール — ハッカソン{% endblock %}
+
+{% block content %}
+  <p class="mb-3"><a class="back-link" href="{{ url_for('member_directory') }}">← 仲間を探すに戻る</a></p>
+  <article class="card shadow-sm">
+    <div class="card-body p-4">
+      <p class="eyebrow">MEMBER PROFILE</p>
+      <h1 class="h3">{{ member.name }}</h1>
+      {% if member.bio %}
+        <section class="mt-4">
+          <h2 class="h5">自己紹介</h2>
+          <p>{{ member.bio }}</p>
+        </section>
+      {% endif %}
+      {% if member.skills %}
+        <section class="mt-4">
+          <h2 class="h5">スキル</h2>
+          <p>{{ member.skills }}</p>
+        </section>
+      {% endif %}
+      {% if member.github_url or member.portfolio_url %}
+        <section class="mt-4">
+          <h2 class="h5">関連リンク</h2>
+          <ul>
+            {% if member.github_url %}
+              <li><a href="{{ member.github_url }}" target="_blank" rel="noopener noreferrer">GitHub（別タブ）</a></li>
+            {% endif %}
+            {% if member.portfolio_url %}
+              <li><a href="{{ member.portfolio_url }}" target="_blank" rel="noopener noreferrer">ポートフォリオ（別タブ）</a></li>
+            {% endif %}
+          </ul>
+        </section>
+      {% endif %}
+      {% if not member.bio and not member.skills and not member.github_url and not member.portfolio_url %}
+        <p class="text-secondary mt-4">プロフィールはまだ入力されていません。</p>
+      {% endif %}
+      <p class="form-text mt-4 mb-0">メールアドレスなどの連絡先は公開されません。</p>
+    </div>
+  </article>
+{% endblock %}

@@ -1,0 +1,19 @@
+<section class="view" id="v-role" hidden>
+  <p class="hint">それぞれの担当範囲と今日のゴールを見えるようにして、抜けている係や仕事の偏りに早めに気づけるようにします。</p>
+  <div class="alerts" id="ralert"></div>
+  <h2 style="font-size:22px;margin-bottom:10px">メンバーの役割と今日のゴール</h2>
+  <div class="rgrid" id="rcards"></div>
+  <div class="hgrid">
+    <div class="card">
+      <h2>当日の係</h2>
+      <p class="hint">ハッカソンで抜けがちな係です。空いている係は赤くなります。</p>
+      <div class="duty" id="duty"></div>
+    </div>
+    <div class="card">
+      <h2>仕事の量のバランス</h2>
+      <p class="hint">未完了のTODO・完了したTODO・人のブロッカーを助けた数。一人に偏っていたら分け直す合図です。</p>
+      <div class="bal" id="bal"></div>
+      <div class="lg"><span><i style="background:var(--yel)"></i>未完了</span><span><i style="background:var(--teal)"></i>完了</span><span><i style="background:#9aa8ff"></i>助けた</span></div>
+    </div>
+  </div>
+</section>

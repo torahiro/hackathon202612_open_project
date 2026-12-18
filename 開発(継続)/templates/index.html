@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>作って終わり、にしない。</h1>
+  <p>ハッカソンで生まれたアプリを投稿して、リプでフィードバックをもらい、<br>全員で継続開発を行おう！</p>
+</section>
+
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="アプリ名・技術・ハッカソン名で検索">
+  <select name="status">
+    <option value="">すべての状態</option>
+    {% for k, label in STATUSES.items() %}
+      <option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <button class="btn">検索</button>
+</form>
+
+<div class="tabs">
+  {% for key, label in [('new','新着'), ('popular',' 使いたい順'), ('deployed',' デプロイ済み'), ('revive','♻ 復活させたい')] %}
+    <a class="{% if sort == key %}active{% endif %}" href="{{ url_for('index', sort=key, q=q, status=status) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+{% if sort == 'deployed' %}<p class="muted center">公開URLがあり、今すぐ触れるアプリです(稼働中のものが上)。</p>{% endif %}
+{% if sort == 'revive' %}<p class="muted center">止まっている/引き継ぎ募集中のアプリを、使いたい人が多い順に表示しています。</p>{% endif %}
+
+<div class="feed">
+  {% for a in apps %}
+    {% include "_card.html" %}
+  {% else %}
+    <p class="empty">まだ投稿がありません。{% if me %}<a href="{{ url_for('new_app') }}">最初のアプリを投稿</a>しましょう!{% endif %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

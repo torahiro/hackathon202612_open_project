@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}チーム開発ボード — バトン{% endblock %}
+{% block body_class %}baton-workspace{% endblock %}
+{% block baton_workspace_id %}{{ baton_team_id }}{% endblock %}
+{% block baton_csrf_token %}{{ baton_csrf_token }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/base.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/views.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='baton-theme.css') }}" />
+{% endblock %}
+
+{% block content %}
+  <p class="mb-3">
+    <a class="back-link" href="{{ url_for('team_detail', team_id=baton_team_id) }}">← チームページに戻る</a>
+    <a class="btn btn-outline-primary btn-sm ms-2" href="{{ url_for('baton_ui.health', team_id=baton_team_id) }}">健康・休憩管理</a>
+    <a class="btn btn-outline-primary btn-sm ms-2" href="{{ url_for('baton_ui.games', team_id=baton_team_id) }}">ゲームコーナー</a>
+  </p>
+  <aside class="card mb-3" id="team-health-reminder" role="status" aria-live="polite" hidden>
+    <strong>チーム休憩リマインド</strong>
+    <span id="team-health-reminder-text"></span>
+    <a href="{{ url_for('baton_ui.health', team_id=baton_team_id) }}">健康管理を見る</a>
+  </aside>
+  <p class="beginner-note">
+    何をすればよいか迷ったら、「いまの状況」で全体を確認し、
+    「役割」で担当を決め、「ミーティング」や「ブロッカー・TODO」に記録しましょう。
+    <a href="{{ url_for('user_guide') }}">使い方ガイド</a>
+  </p>
+  <div class="baton-content">
+    {% include "partials/header.html" %}
+    <div class="wrap">
+      {% include "partials/now.html" %}
+      {% include "partials/role.html" %}
+      {% include "partials/meet.html" %}
+      {% include "partials/hand.html" %}
+      {% include "partials/todo.html" %}
+      {% include "partials/dict.html" %}
+      {% include "partials/line.html" %}
+
+      <p class="empty" style="margin-top: 28px">
+        チームのメンバーと記録を共有しています。
+        <span id="sync" aria-live="polite"></span>
+        {% if baton_can_reset %}
+          <button class="ghost" id="reset" data-reset-label="チーム記録をリセット">チーム記録をリセット</button>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script type="module" src="{{ url_for('baton_ui.static', filename='js/main.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,14 @@
+<section class="view" id="v-todo" hidden>
+  <div class="card" style="margin-bottom:22px">
+    <h2>未解決のブロッカー</h2>
+    <p class="hint">30分以上止まっているものは色が変わります。「解決のヒント」で、過去の解決例と使えそうな技術・手法を表示します。</p>
+    <form class="row" id="bform">
+      <input id="btext" placeholder="困っていること(例:デプロイ先でDBが消える)" autocomplete="off">
+      <select id="bwho" aria-label="誰が"></select>
+      <button class="pri">ブロッカーを出す</button>
+    </form>
+    <div id="blist"></div>
+  </div>
+  <h2 style="font-size:22px;margin-bottom:10px">メンバーごとのTODO</h2>
+  <div class="board" id="board"></div>
+</section>

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+{% set mine = me and me.id == a.user_id %}
+{% include "_card.html" %}
+
+{% if a.baton_url %}
+<section class="panel baton">
+  <h2>開発ログの共有</h2>
+  <p class="muted">このアプリを引き継ぎ、継続開発を行うため、ログを書いたものを共有すると良いです。</p>
+  <div class="actions">
+    <a class="btn" href="{{ a.baton_url }}" target="_blank" rel="noopener">開く</a>
+    {% if a.status == 'handoff' %}
+      <a class="btn" href="{{ a.baton_url }}#hand" target="_blank" rel="noopener">引き継ぎカードを見る</a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if a.demo_url %}
+<section class="panel">
+  <h2>デプロイ中のアプリ</h2>
+  <div class="deploy-info">
+    <a href="{{ a.demo_url }}" target="_blank" rel="noopener">{{ a.demo_url }}</a>
+    {% if a.platform %}<span class="muted">({{ a.platform }})</span>{% endif %}
+  </div>
+  <p class="muted">
+    {% if a.checked_at %}最終チェック: {{ a.checked_at }}
+      {% if a.is_live == 1 %}— アクセスできました{% else %}— アクセスできませんでした{% endif %}
+    {% else %}まだチェックされていません{% endif %}
+  </p>
+  {% if me %}
+  <form method="post" action="{{ url_for('check_app', app_id=a.id) }}">
+    <button class="mini">今動いているか確認する</button>
+  </form>
+  {% endif %}
+  <details class="preview" {% if a.is_live == 1 %}open{% endif %}>
+    <summary>この画面でプレビュー</summary>
+    <iframe src="{{ a.demo_url }}" loading="lazy" sandbox="allow-scripts allow-forms allow-same-origin allow-popups" title="{{ a.title }} のプレビュー"></iframe>
+    <p class="muted">表示されない場合は、アプリ側で埋め込みが禁止されています。「アプリを開く」から別タブで見てください。</p>
+  </details>
+</section>
+{% endif %}
+
+{% if a.description %}
+<section class="panel">
+  <h2>アプリの説明</h2>
+  <p class="pre">{{ a.description }}</p>
+  {% if a.repo_url %}<p><a href="{{ a.repo_url }}" target="_blank" rel="noopener">リポジトリを見る</a></p>{% endif %}
+</section>
+{% elif a.repo_url %}
+<p><a href="{{ a.repo_url }}" target="_blank" rel="noopener">リポジトリを見る</a></p>
+{% endif %}
+
+{% if mine %}
+<section class="panel owner">
+  <h2>作者メニュー</h2>
+  <div class="progress">
+    <div class="bar" style="width: {{ [a.like_count * 100 // REVIVE_GOAL, 100]|min }}%"></div>
+  </div>
+  <p class="muted">「使いたい」 {{ a.like_count }} / {{ REVIVE_GOAL }}人
+    {% if a.like_count >= REVIVE_GOAL %}— 需要あり!開発を再開してみませんか?{% else %}— あと{{ REVIVE_GOAL - a.like_count }}人で需要ありの目安{% endif %}</p>
+  <p class="muted">未対応のバグ報告: {{ replies|selectattr('kind','equalto','bug')|rejectattr('resolved')|list|length }} 件</p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('edit_app', app_id=a.id) }}">編集・状態の変更</a>
+    <form method="post" action="{{ url_for('delete_app', app_id=a.id) }}" onsubmit="return confirm('本当に削除しますか?')">
+      <button class="btn danger">削除</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+{% if likers %}
+<section class="panel">
+  <h2>🖐️使いたい人</h2>
+  <div class="tags">{% for l in likers %}<a class="tag" href="{{ url_for('user_page', username=l.username) }}">@{{ l.username }}</a>{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="panel" id="replies">
+  <h2>💬 フィードバック</h2>
+
+  {% if me %}
+  <form class="reply-form" method="post" action="{{ url_for('reply', app_id=a.id) }}">
+    <div class="kinds">
+      {% for k, label in REPLY_KINDS.items() %}
+        <label><input type="radio" name="kind" value="{{ k }}" {% if loop.first %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </div>
+    <textarea name="body" rows="3" maxlength="1000" placeholder="気づいたこと、使ってみた感想、こんな機能が欲しい…" required></textarea>
+    <button class="btn primary">リプする</button>
+  </form>
+  {% else %}
+    <p class="muted"><a href="{{ url_for('login', next=request.path) }}">ログイン</a>するとリプできます。</p>
+  {% endif %}
+
+  <div class="tabs small">
+    <a class="{% if not kind %}active{% endif %}" href="{{ url_for('detail', app_id=a.id) }}#replies">すべて</a>
+    {% for k, label in REPLY_KINDS.items() %}
+      <a class="{% if kind == k %}active{% endif %}" href="{{ url_for('detail', app_id=a.id, kind=k) }}#replies">{{ label }} {{ counts[k] }}</a>
+    {% endfor %}
+  </div>
+
+  {% for r in replies %}
+    <div class="reply {% if r.resolved %}resolved{% endif %}">
+      <div class="card-head">
+        <a class="user" href="{{ url_for('user_page', username=r.username) }}">@{{ r.username }}</a>
+        <span class="badge k-{{ r.kind }}">{{ REPLY_KINDS[r.kind] }}</span>
+        {% if r.resolved %}<span class="badge done">✔ 対応済み</span>{% endif %}
+        {% if r.sent_to_baton %}<span class="badge sent">バトンに送信済み</span>{% endif %}
+        <span class="muted">{{ r.created_at }}</span>
+      </div>
+      <p class="pre">{{ r.body }}</p>
+      {% if mine %}
+        <div class="reply-actions">
+          <form method="post" action="{{ url_for('resolve_reply', reply_id=r.id) }}">
+            <button class="mini">{% if r.resolved %}未対応に戻す{% else %}対応済みにする{% endif %}</button>
+          </form>
+          {% if r.kind in TO_BATON_KIND and not r.sent_to_baton and linked_to_baton(a) %}
+            <form method="post" action="{{ url_for('reply_to_baton', reply_id=r.id) }}">
+              <button class="mini">バトンの{% if TO_BATON_KIND[r.kind] == 'block' %}ブロッカー{% else %}TODO{% endif %}に送る</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="empty">まだリプはありません。</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}継続開発作品一覧 — ハッカソンを探す{% endblock %}
+
+{% block content %}
+  <section class="mb-4">
+    <h1 class="h2">継続開発作品一覧</h1>
+    <p class="text-secondary mb-0">
+      公開に同意した大会作品を紹介しています。作品情報の公開設定は、提出者がいつでも変更できます。
+    </p>
+  </section>
+
+  {% if projects %}
+    <div class="row g-3">
+      {% for project in projects %}
+        <div class="col-12 col-md-6">
+          <article class="card h-100 shadow-sm">
+            <div class="card-body">
+              <p class="small text-secondary mb-2">{{ project.event_title }} · {{ project.entrant_name }}</p>
+              <h2 class="h4 card-title">
+                <a class="text-decoration-none" href="{{ url_for('public_project_detail', submission_id=project.id) }}">
+                  {{ project.product_title }}
+                </a>
+              </h2>
+              <p class="card-text">{{ project.summary }}</p>
+              {% if project.awards %}
+                <p class="mb-0"><strong>受賞:</strong> {{ project.awards }}</p>
+              {% endif %}
+            </div>
+            <div class="card-footer bg-transparent">
+              <a class="btn btn-outline-primary btn-sm" href="{{ url_for('public_project_detail', submission_id=project.id) }}">作品の詳細を見る</a>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info" role="status">
+      現在公開中の作品はありません。大会の提出画面から公開に同意すると、ここに掲載されます。
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --pane: #fff;
+  --ink2: #1d2939;
+  --mut: #667085;
+  --line: #e4e9f2;
+  --soft: #f7f8fb;
+  --blue: #3858d6;
+  --teal: #c9f0e2;
+  --yel: #fff0c2;
+  --red: #dc3545;
+  --on: #1d2939;
+}
+
+.baton-workspace {
+  overflow-x: clip;
+}
+
+.baton-workspace .app-navbar {
+  display: flex;
+  gap: 0;
+  overflow: visible;
+  margin-top: 0;
+  border-bottom: 1px solid rgba(228, 233, 242, 0.9);
+}
+
+.baton-workspace .app-navbar .navbar-toggler {
+  min-height: auto;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid rgba(29, 41, 57, 0.2);
+  border-radius: 0.375rem;
+  color: #475467;
+}
+
+.baton-workspace .app-main {
+  background: transparent;
+}
+
+.baton-workspace .baton-content {
+  border: 1px solid var(--app-line);
+  border-radius: 16px;
+  background: var(--app-surface);
+  box-shadow: 0 12px 32px rgba(29, 41, 57, 0.06);
+  overflow: hidden;
+}
+
+.baton-workspace header {
+  padding: 22px 0 14px;
+}
+
+.baton-workspace .sub,
+.baton-workspace .meta,
+.baton-workspace .clock span {
+  color: var(--app-muted);
+}
+
+.baton-workspace .clock {
+  background: #f0f3ff;
+}
+
+.baton-workspace .clock b {
+  color: var(--app-primary);
+}
+
+.baton-workspace nav#tabs {
+  border-bottom-color: var(--app-line);
+}
+
+.baton-workspace nav#tabs button {
+  color: var(--app-muted);
+}
+
+.baton-workspace nav#tabs button[aria-selected="true"] {
+  color: var(--app-primary);
+  background: #f0f3ff;
+}
+
+.baton-workspace .timer {
+  background: #f0f3ff;
+  color: var(--app-ink);
+}
+
+.baton-workspace .timer .nw,
+.baton-workspace .timer .nw b {
+  color: var(--app-ink);
+}
+
+.baton-workspace .timer .big {
+  color: var(--app-primary);
+}
+
+.baton-workspace .card {
+  border: 1px solid var(--app-line);
+  box-shadow: 0 4px 14px rgba(29, 41, 57, 0.035);
+}

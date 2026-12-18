@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}健康・休憩管理 — チーム{% endblock %}
+
+{% block content %}
+  <p class="mb-3">
+    <a class="back-link" href="{{ url_for('baton_ui.workspace', team_id=team_id) }}">← チーム開発ボードに戻る</a>
+  </p>
+  <header class="page-intro">
+    <div>
+      <p class="eyebrow">TEAM WELLBEING</p>
+      <h1>健康・休憩管理</h1>
+      <p>体調を共有し、無理のないペースでハッカソンに取り組みましょう。</p>
+    </div>
+  </header>
+
+  <aside class="beginner-note mb-4">
+    記録はこのチームの参加者に共有されます。健康記録は今日の分を更新でき、このページを開いた際に7日より古い記録が削除されます。
+    休憩リマインドは24時間後から表示対象外となり、このページを開いた際に削除されます。診断や緊急時の対応を行う機能ではありません。
+  </aside>
+
+  <div class="row g-4">
+    <section class="col-12 col-lg-6" aria-labelledby="checkin-title">
+      <div class="card shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h4" id="checkin-title">今日の健康記録</h2>
+          <p class="text-secondary">入力した内容はチームメンバーに共有されます。</p>
+          <form method="POST" action="{{ url_for('baton_ui.health', team_id=team_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ health_csrf_token }}">
+            <input type="hidden" name="action" value="checkin">
+            <div class="mb-3">
+              <label for="condition" class="form-label">体調</label>
+              <select id="condition" name="condition" class="form-select" required>
+                {% for value, label in condition_choices.items() %}
+                  <option value="{{ value }}" {% if checkin and checkin.condition == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="mood" class="form-label">気分</label>
+              <select id="mood" name="mood" class="form-select" required>
+                {% for value, label in mood_choices.items() %}
+                  <option value="{{ value }}" {% if checkin and checkin.mood == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="sleep_hours" class="form-label">睡眠時間（時間）</label>
+              <input id="sleep_hours" name="sleep_hours" type="number" class="form-control" min="0" max="24" step="0.5" value="{{ checkin.sleep_hours if checkin else '' }}" required>
+            </div>
+            <div class="mb-3">
+              <label for="water_cups" class="form-label">今日飲んだ水分（コップ数）</label>
+              <input id="water_cups" name="water_cups" type="number" class="form-control" min="0" max="30" step="1" value="{{ checkin.water_cups if checkin else 0 }}" required>
+            </div>
+            <div class="mb-3">
+              <label for="work_minutes" class="form-label">今日の作業時間（分）</label>
+              <input id="work_minutes" name="work_minutes" type="number" class="form-control" min="0" max="1440" step="1" value="{{ checkin.work_minutes if checkin else 0 }}" required>
+            </div>
+            <div class="mb-3">
+              <label for="break_minutes" class="form-label">今日の休憩時間（分）</label>
+              <input id="break_minutes" name="break_minutes" type="number" class="form-control" min="0" max="1440" step="1" value="{{ checkin.break_minutes if checkin else 0 }}" required>
+            </div>
+            <button class="btn btn-primary" type="submit">今日の記録を保存・共有</button>
+          </form>
+          {% if checkin %}
+            <form method="POST" action="{{ url_for('baton_ui.health', team_id=team_id) }}" class="mt-3">
+              <input type="hidden" name="csrf_token" value="{{ health_csrf_token }}">
+              <input type="hidden" name="action" value="delete">
+              <button class="btn btn-outline-danger btn-sm" type="submit">今日の自分の記録を削除</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="col-12 col-lg-6" aria-labelledby="reminder-title">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h2 class="h4" id="reminder-title">チームに休憩を知らせる</h2>
+          <p class="text-secondary">投稿すると、開発ボードを開いているチームメンバーにも表示されます。</p>
+          <form method="POST" action="{{ url_for('baton_ui.health', team_id=team_id) }}" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="csrf_token" value="{{ health_csrf_token }}">
+            <input type="hidden" name="action" value="reminder">
+            <label for="reminder_type" class="visually-hidden">リマインドの内容</label>
+            <select id="reminder_type" name="reminder_type" class="form-select flex-grow-1" required>
+              {% for value, label in reminder_choices.items() %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-outline-primary" type="submit">チームに共有</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h4">今日のチーム状況</h2>
+          {% if team_checkins %}
+            <div class="list-group list-group-flush">
+              {% for entry in team_checkins %}
+                <article class="list-group-item px-0">
+                  <h3 class="h6 mb-2">{{ entry.name }}{% if entry.is_self %}（あなた）{% endif %}<span class="text-secondary fw-normal">・{{ entry.updated_at }}更新</span></h3>
+                  <p class="mb-1">体調：{{ entry.condition }}／気分：{{ entry.mood }}／睡眠：{{ entry.sleep_hours }}時間</p>
+                  <p class="mb-0">水分：{{ entry.water_cups }}杯／作業：{{ entry.work_minutes }}分／休憩：{{ entry.break_minutes }}分</p>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-secondary mb-0">今日はまだ記録がありません。</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card shadow-sm mt-4" aria-labelledby="reminder-feed-title">
+    <div class="card-body p-4">
+      <h2 class="h4" id="reminder-feed-title">最近の休憩リマインド</h2>
+      {% if team_reminders %}
+        <ul class="mb-0">
+          {% for reminder in team_reminders %}
+            <li>{{ reminder.created_at }} — <strong>{{ reminder.name }}</strong>：{{ reminder.text }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary mb-0">過去24時間のリマインドはありません。</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

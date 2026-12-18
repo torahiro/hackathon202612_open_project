@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}リカバリーコード — ハッカソン{% endblock %}
+
+{% block content %}
+  <section class="card shadow-sm mx-auto" style="max-width: 720px;">
+    <div class="card-body p-4">
+      <h1 class="h3">リカバリーコード</h1>
+      {% if first_setup %}
+        <p>2段階認証が有効になりました。認証アプリを使えない場合に備え、各コードを安全な場所に保存してください。</p>
+      {% else %}
+        <p>新しいコードを発行しました。以前のコードはすべて無効です。</p>
+      {% endif %}
+      <div class="alert alert-warning">この一覧は今回だけ表示されます。コードは1回のみ使用できます。</div>
+      <ul class="list-group recovery-code-list mb-4">
+        {% for code in recovery_codes %}
+          <li class="list-group-item"><code>{{ code }}</code></li>
+        {% endfor %}
+      </ul>
+      <a class="btn btn-primary" href="{{ url_for('account_security') }}">セキュリティ設定へ</a>
+    </div>
+  </section>
+{% endblock %}

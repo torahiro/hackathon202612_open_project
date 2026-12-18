@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'login' %}ログイン{% else %}新規登録{% endif %}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{% if mode == 'login' %}ログイン{% else %}新規登録{% endif %}</h1>
+  <form class="form" method="post">
+    <label>ユーザー名<input name="username" required maxlength="30"></label>
+    <label>パスワード<input type="password" name="password" required minlength="4"></label>
+    <button class="btn primary">{% if mode == 'login' %}ログイン{% else %}登録する{% endif %}</button>
+  </form>
+  <p class="muted">
+    {% if mode == 'login' %}アカウントがない方は <a href="{{ url_for('register') }}">新規登録</a>
+    {% else %}登録済みの方は <a href="{{ url_for('login') }}">ログイン</a>{% endif %}
+  </p>
+</section>
+{% endblock %}

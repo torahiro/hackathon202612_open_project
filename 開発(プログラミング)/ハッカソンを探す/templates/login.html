@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ログイン — ハッカソン</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='app.css') }}" rel="stylesheet" />
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <a class="auth-brand" href="{{ url_for('index') }}">
+      <span class="app-brand-mark" aria-hidden="true">H</span>
+      <span>ハッカソンを探す</span>
+    </a>
+    <div class="card auth-card">
+      <div class="card-body p-4">
+        <p class="eyebrow text-center">WELCOME BACK</p>
+        <h1 class="h3 auth-heading">ログイン</h1>
+        <p class="auth-description">登録したメールアドレスで続けましょう。</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+
+        {% if form.errors %}
+          <div class="alert alert-danger" role="alert">
+            入力内容を確認してください。
+            <ul class="mb-0 mt-1">
+              {% for field_name, errors in form.errors.items() %}
+                {% for error in errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form action="{{ url_for('login') }}" method="POST" novalidate>
+          {{ form.csrf_token }}
+
+          <div class="mb-3">
+            <label for="email" class="form-label">{{ form.email.label.text }}</label>
+            {{ form.email(id="email", class="form-control", placeholder="メールアドレスを入力") }}
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">{{ form.password.label.text }}</label>
+            {{ form.password(id="password", class="form-control", placeholder="パスワードを入力") }}
+          </div>
+
+          <div class="d-grid mt-4">
+            {{ form.submit(id="submit", class="btn btn-primary btn-lg", value="ログイン") }}
+          </div>
+        </form>
+
+        <div class="text-center mt-4">
+          <span>アカウントをお持ちでない方は</span>
+          <a href="{{ url_for('register') }}">新規登録</a>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-secondary small mt-3 mb-0">
+      ログイン後、認証アプリに表示された6桁の確認コードを入力します。
+      <a href="{{ url_for('user_guide') }}">使い方ガイド</a>
+    </p>
+  </main>
+</body>
+</html>

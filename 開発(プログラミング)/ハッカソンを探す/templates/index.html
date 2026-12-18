@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}ハッカソン一覧{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">DISCOVER YOUR NEXT HACKATHON</p>
+      <h1>アイデアを形にする舞台を探そう</h1>
+      <p>参加したい方も、チームを作りたい方も、大会を開きたい方も。目的に合う入口を選んでください。</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{{ url_for('team_list') }}">チームから探す</a>
+      <a class="btn btn-primary" href="{{ url_for('hackathon_new') }}">＋ 大会を募集する</a>
+    </div>
+  </section>
+
+  {# 詳細条件が1つでも指定されていればタブを開いておく #}
+  {% set detail_used = filters.date_from or filters.date_to or filters.prize in ["yes", "no"] or filters.theme or filters.technology %}
+
+  <form method="GET" action="{{ url_for('index') }}" class="search-panel">
+    <div class="d-flex gap-2">
+      <label for="q" class="visually-hidden">キーワード</label>
+      <input id="q" name="q" class="form-control" value="{{ query }}" placeholder="大会名・概要で検索" />
+      <button class="btn btn-primary text-nowrap" type="submit">大会を検索</button>
+      <a class="btn btn-outline-secondary text-nowrap" href="{{ url_for('index') }}">クリア</a>
+    </div>
+
+    {# 大会の種類:選ぶとすぐ検索 #}
+    <div class="mt-3">
+      <span class="me-2 small text-secondary">大会の種類</span>
+      <input type="radio" class="btn-check" name="type" id="type-all" value="all" onchange="this.form.submit()" {% if event_type == "all" %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="type-all">すべて</label>
+      <input type="radio" class="btn-check" name="type" id="type-internal" value="internal" onchange="this.form.submit()" {% if event_type == "internal" %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="type-internal">主催大会</label>
+      <input type="radio" class="btn-check" name="type" id="type-external" value="external" onchange="this.form.submit()" {% if event_type == "external" %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="type-external">外部大会</label>
+    </div>
+
+    {# 開催形式:選ぶとすぐ検索 #}
+    <div class="mt-2">
+      <span class="me-2 small text-secondary">開催形式</span>
+      <input type="radio" class="btn-check" name="format" id="format-all" value="" onchange="this.form.submit()" {% if not filters.event_format %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="format-all">すべて</label>
+      <input type="radio" class="btn-check" name="format" id="format-online" value="online" onchange="this.form.submit()" {% if filters.event_format == "online" %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="format-online">オンライン</label>
+      <input type="radio" class="btn-check" name="format" id="format-offline" value="offline" onchange="this.form.submit()" {% if filters.event_format == "offline" %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="format-offline">オフライン</label>
+      <input type="radio" class="btn-check" name="format" id="format-hybrid" value="hybrid" onchange="this.form.submit()" {% if filters.event_format == "hybrid" %}checked{% endif %}>
+      <label class="btn btn-sm btn-outline-primary" for="format-hybrid">ハイブリッド</label>
+    </div>
+
+    {# 詳細条件タブ:普段は閉じておく #}
+    <details class="mt-3 border rounded p-2" {% if detail_used %}open{% endif %}>
+      <summary class="fw-bold">
+        詳細条件
+        {% if detail_used %}<span class="badge text-bg-primary ms-1">指定あり</span>{% endif %}
+      </summary>
+      <div class="row g-3 mt-1">
+        <div class="col-sm-6 col-lg-3">
+          <label for="date_from" class="form-label">開催日（開始）</label>
+          <input id="date_from" name="date_from" type="date" class="form-control" value="{{ filters.date_from }}" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="date_to" class="form-label">開催日（終了）</label>
+          <input id="date_to" name="date_to" type="date" class="form-control" value="{{ filters.date_to }}" min="{{ filters.date_from }}" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="prize" class="form-label">賞・特典</label>
+          <select id="prize" name="prize" class="form-select">
+            <option value="all" {% if filters.prize == "all" %}selected{% endif %}>指定なし</option>
+            <option value="yes" {% if filters.prize == "yes" %}selected{% endif %}>あり</option>
+            <option value="no" {% if filters.prize == "no" %}selected{% endif %}>なし</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="theme" class="form-label">テーマ</label>
+          <input id="theme" name="theme" class="form-control" value="{{ filters.theme }}" placeholder="例：地域課題" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label for="technology" class="form-label">使用技術</label>
+          <input id="technology" name="technology" class="form-control" value="{{ filters.technology }}" placeholder="例：Python" />
+        </div>
+      </div>
+    </details>
+  </form>
+  </section>
+
+  <p class="small text-secondary my-3">{{ events | length }}件の大会</p>
+
+  {% if events %}
+    <div class="row g-3">
+      {% for event in events %}
+        <div class="col-12">
+          <article class="card event-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <h2 class="h5 mb-2">
+                  <a href="{{ url_for('hackathon_detail', event_type=event.event_type, event_id=event.id) }}" class="event-title-link">
+                    {{ event.title }}
+                  </a>
+                </h2>
+                <span class="badge text-bg-secondary flex-shrink-0">
+                  {{ "主催大会" if event.event_type == "internal" else "外部大会" }}
+                </span>
+              </div>
+              <div class="event-meta mb-3">
+                <span>開始 {{ event.hizuke }}{% if event.zikann %} {{ event.zikann }}{% endif %}</span>
+                {% if event.demoday %}<span>発表 {{ event.demoday }}</span>{% endif %}
+                {% if event.event_format %}
+                  <span>{{ {"online": "オンライン", "offline": "オフライン", "hybrid": "ハイブリッド"}.get(event.event_format, event.event_format) }}</span>
+                {% endif %}
+                {% if event.has_prize %}<span>賞・特典あり</span>{% endif %}
+              </div>
+              {% if event.organizer_name %}
+                <p class="mb-2 small">
+                  主催：<a href="{{ url_for('user_profile', user_id=event.organizer_id) }}">{{ event.organizer_name }}</a>
+                </p>
+              {% endif %}
+              {% if event.theme %}<p class="mb-2"><strong>テーマ：</strong>{{ event.theme }}</p>{% endif %}
+              {% if event.technologies %}<p class="mb-2"><strong>使用技術：</strong>{{ event.technologies }}</p>{% endif %}
+              <p class="mb-3">{{ event.gaiyou }}</p>
+              {% if event.syou %}
+                <p class="mb-0"><span class="text-secondary">賞・特典</span>　<strong>{{ event.syou }}</strong></p>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body py-5 text-center">
+        <p class="h5 mb-2">大会が見つかりませんでした</p>
+        <p class="text-secondary mb-3">キーワードや大会の種類を変えて、もう一度検索してください。</p>
+        <a class="btn btn-outline-primary" href="{{ url_for('index') }}">条件をクリア</a>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

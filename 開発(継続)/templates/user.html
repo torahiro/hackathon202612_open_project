@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}@{{ u.username }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>@{{ u.username }}</h1>
+  <p class="muted">登録日 {{ u.created_at }} ・ 投稿 {{ apps|length }} ・ 使いたい {{ liked|length }}</p>
+</section>
+
+<h2>投稿したアプリ</h2>
+<div class="feed">
+  {% for a in apps %}{% include "_card.html" %}{% else %}<p class="empty">まだありません。</p>{% endfor %}
+</div>
+
+<h2>🙋 使いたいアプリ</h2>
+<div class="feed">
+  {% for a in liked %}{% include "_card.html" %}{% else %}<p class="empty">まだありません。</p>{% endfor %}
+</div>
+{% endblock %}

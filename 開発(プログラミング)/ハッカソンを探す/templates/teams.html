@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}チーム募集 — ハッカソン{% endblock %}
+
+{% block content %}
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">BUILD A TEAM</p>
+      <h1>一緒に挑戦する仲間を見つけよう</h1>
+      <p>役割や興味の合うチームを探すか、自分のチームを作ってメンバーを募集できます。</p>
+    </div>
+    {% if session.get("user_id") %}
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{{ url_for('member_directory') }}">プロフィールから仲間を探す</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('join_team_by_code') }}">招待コードで参加</a>
+        <a class="btn btn-primary" href="{{ url_for('create_team') }}">チームを作成</a>
+      </div>
+    {% else %}
+      <a class="btn btn-outline-primary" href="{{ url_for('member_directory') }}">プロフィールから仲間を探す</a>
+    {% endif %}
+  </section>
+
+  <aside class="beginner-note" aria-label="チーム参加について">
+    <strong>参加の流れ：</strong>
+    募集中のチームを開いて「加入を申請」します。リーダーが承認すると「参加中」になり、
+    チーム開発ボードを使えます。
+    <a href="{{ url_for('user_guide') }}">チームの使い方を見る</a>
+  </aside>
+
+  {% if session.get("user_id") %}
+    <section class="mb-4" aria-labelledby="my-teams-title">
+      <div class="mb-3">
+        <p class="eyebrow mb-1">YOUR TEAMS</p>
+        <h2 class="h3 mb-1" id="my-teams-title">参加中のチーム</h2>
+        <p class="text-secondary mb-0">所属が承認されたチームを確認できます。</p>
+      </div>
+      {% if my_teams %}
+        <div class="row g-3">
+          {% for team in my_teams %}
+            <div class="col-12 col-md-6">
+              <article class="card team-card h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between gap-3">
+                    <h3 class="h5">
+                      <a href="{{ url_for('team_detail', team_id=team.id) }}">{{ team.name }}</a>
+                    </h3>
+                    <span class="badge text-bg-success align-self-start">参加中</span>
+                  </div>
+                  <p class="event-meta mb-2">
+                    {{ "主催大会" if team.event_type == "internal" else "外部大会" }}：{{ team.event_title }}
+                  </p>
+                  <p class="mb-0">
+                    チーム内の役割：{{ "リーダー" if team.member_role == "leader" else "メンバー" }}
+                  </p>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card">
+          <div class="card-body text-secondary">
+            まだ参加中のチームはありません。下の一覧からチームを探すか、新しく作成してください。
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <form method="GET" action="{{ url_for('team_list') }}" class="search-panel">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg">
+        <label for="q" class="form-label">チーム名・大会名・募集役割</label>
+        <input id="q" name="q" class="form-control" value="{{ query }}" placeholder="チーム名・募集役割・大会名で検索" />
+      </div>
+      <div class="col-sm-7 col-lg-3">
+        <label for="type" class="form-label">大会の種類</label>
+        <select id="type" name="type" class="form-select">
+          <option value="all" {% if event_type == "all" %}selected{% endif %}>すべて</option>
+          <option value="internal" {% if event_type == "internal" %}selected{% endif %}>主催大会</option>
+          <option value="external" {% if event_type == "external" %}selected{% endif %}>外部大会</option>
+        </select>
+      </div>
+      <div class="col-sm-5 col-lg-auto">
+        <button class="btn btn-primary w-100" type="submit">チームを検索</button>
+      </div>
+    </div>
+  </form>
+
+  {% if teams %}
+    <div class="row g-3">
+      {% for team in teams %}
+        <div class="col-12">
+          <article class="card team-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between gap-3">
+                <h2 class="h5">
+                  <a href="{{ url_for('team_detail', team_id=team.id) }}">{{ team.name }}</a>
+                </h2>
+                {% if team.member_status == "joined" %}
+                  <span class="badge text-bg-success align-self-start">参加中</span>
+                {% elif team.member_status == "requested" %}
+                  <span class="badge text-bg-warning align-self-start">申請中</span>
+                {% elif team.is_recruiting %}
+                  <span class="badge text-bg-primary align-self-start">募集中</span>
+                {% endif %}
+              </div>
+              <p class="event-meta mb-3">参加大会：{{ team.event_title }}</p>
+              {% if team.recruiting_role %}
+                <p class="mb-2"><strong>募集役割：</strong>{{ team.recruiting_role }}</p>
+              {% endif %}
+              {% if team.description %}
+                <p class="mb-0">{{ team.description }}</p>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body py-5 text-center">
+        <p class="h5 mb-2">チームが見つかりませんでした</p>
+        <p class="text-secondary mb-0">検索条件を変えるか、新しい募集を作成してください。</p>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+__pycache__/
+users.db
+instance/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+.flask-secret-key

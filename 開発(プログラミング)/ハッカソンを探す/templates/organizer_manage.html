@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}大会運営：{{ event.title }}{% endblock %}
+
+{% block content %}
+  <p class="mb-3"><a class="back-link" href="{{ url_for('organizer_dashboard') }}">← 主催者メニューに戻る</a></p>
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">EVENT WORKSPACE</p>
+      <h1>{{ event.title }} の運営</h1>
+      <p>参加者、賞、提出物をこのページで管理します。</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{{ url_for('hackathon_detail', event_type='internal', event_id=event.id) }}">公開ページ</a>
+      {% if is_owner %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('edit_taikai', event_id=event.id) }}">大会情報を編集</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="beginner-note" aria-label="大会運営ページの案内">
+    <strong>進め方：</strong>
+    まず公開状態を確認し、賞や締切を設定します。開催後はエントリーと提出物を確認し、最後に受賞結果を登録します。
+    <a href="{{ url_for('user_guide') }}">主催者向けガイド</a>
+  </aside>
+
+  <div class="alert {{ 'alert-success' if event.is_published else 'alert-warning' }}">
+    公開状態：{{ "公開中" if event.is_published else "下書き（一般には非公開）" }}
+    {% if event.submission_deadline %}／提出締切：{{ event.submission_deadline }}{% endif %}
+  </div>
+
+  {% if is_owner %}
+    <section class="card shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h2 class="h5">大会の審査員</h2>
+        {% if judges %}
+          <ul class="list-group list-group-flush mb-3">
+            {% for judge in judges %}
+              <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                <span>{{ judge.name }}（{{ judge.email }}）</span>
+                <form method="POST" action="{{ url_for('remove_taikai_judge', event_id=event.id, user_id=judge.id) }}">
+                  {{ action_form.csrf_token }}
+                  <button class="btn btn-sm btn-outline-danger" type="submit">審査員から削除</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-secondary">審査員は割り当てられていません。</p>
+        {% endif %}
+        <form class="row g-2" method="POST" action="{{ url_for('add_taikai_judge', event_id=event.id) }}">
+          {{ judge_form.csrf_token }}
+          <div class="col-md-8">
+            <label for="judge-email" class="visually-hidden">{{ judge_form.email.label.text }}</label>
+            {{ judge_form.email(id="judge-email", class="form-control", placeholder="登録済みユーザーのメールアドレス") }}
+          </div>
+          <div class="col-md-4">{{ judge_form.submit(class="btn btn-outline-primary") }}</div>
+        </form>
+        <p class="form-text mb-0">審査員は事前にアカウント登録と2段階認証の設定が必要です。</p>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if is_owner %}
+    <section class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+      <h2 class="h5">エントリー受付</h2>
+      {% if entries %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr><th>申込者</th><th>区分</th><th>意気込み</th><th>状況</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for entry in entries %}
+                <tr>
+                  <td>{{ entry.team_name or entry.user_name or "ユーザー情報なし" }}</td>
+                  <td>{{ "チーム" if entry.entry_category == "team" else "個人" }}</td>
+                  <td>{{ entry.motivation or "—" }}</td>
+                  <td>
+                    <form class="d-flex gap-2" method="POST" action="{{ url_for('update_entry_status', event_id=event.id, entry_id=entry.id) }}">
+                      {{ status_form.csrf_token }}
+                      <select class="form-select form-select-sm" name="status" aria-label="受付状況">
+                        <option value="applied" {% if entry.status == "applied" %}selected{% endif %}>申込済</option>
+                        <option value="approved" {% if entry.status == "approved" %}selected{% endif %}>承認</option>
+                        <option value="waitlist" {% if entry.status == "waitlist" %}selected{% endif %}>キャンセル待ち</option>
+                        <option value="canceled" {% if entry.status == "canceled" %}selected{% endif %}>取消</option>
+                      </select>
+                      <button class="btn btn-sm btn-outline-primary" type="submit">更新</button>
+                    </form>
+                  </td>
+                  <td>{{ entry.applied_at }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-secondary mb-0">エントリーはまだありません。</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+      <h2 class="h5">賞・特典の設定</h2>
+      {% if prizes %}
+        <ul class="list-group list-group-flush mb-4">
+          {% for prize in prizes %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-3">
+              <span>
+                <strong>{{ prize.title }}</strong>
+                （{{ {"cash": "賞金", "gift": "ギフト券", "perk": "特典"}.get(prize.prize_type, prize.prize_type) }}）
+                {% if prize.amount %}{{ "{:,}".format(prize.amount) }}{% endif %}
+                — 受賞枠 {{ prize.winner_count }}
+                {% if prize.reward_detail %}<span class="text-secondary">{{ prize.reward_detail }}</span>{% endif %}
+              </span>
+              {% if is_owner %}
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_prize', event_id=event.id, prize_id=prize.id) }}">編集</a>
+                  <form method="POST" action="{{ url_for('delete_prize', event_id=event.id, prize_id=prize.id) }}">
+                    {{ action_form.csrf_token }}
+                    <button class="btn btn-sm btn-outline-danger" type="submit">削除</button>
+                  </form>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary">賞はまだ設定されていません。</p>
+      {% endif %}
+      {% if is_owner %}
+        <form method="POST" action="{{ url_for('create_prize', event_id=event.id) }}" class="row g-3">
+        {{ prize_form.csrf_token }}
+        <div class="col-md-4">
+          <label for="prize-title" class="form-label">{{ prize_form.title.label.text }}</label>
+          {{ prize_form.title(id="prize-title", class="form-control") }}
+        </div>
+        <div class="col-md-3">
+          <label for="prize-type" class="form-label">{{ prize_form.prize_type.label.text }}</label>
+          {{ prize_form.prize_type(id="prize-type", class="form-select") }}
+        </div>
+        <div class="col-md-2">
+          <label for="prize-amount" class="form-label">{{ prize_form.amount.label.text }}</label>
+          {{ prize_form.amount(id="prize-amount", class="form-control", min="0") }}
+        </div>
+        <div class="col-md-3">
+          <label for="winner-count" class="form-label">{{ prize_form.winner_count.label.text }}</label>
+          {{ prize_form.winner_count(id="winner-count", class="form-control", min="1") }}
+        </div>
+        <div class="col-12">
+          <label for="reward-detail" class="form-label">{{ prize_form.reward_detail.label.text }}</label>
+          {{ prize_form.reward_detail(id="reward-detail", class="form-control", rows="2") }}
+        </div>
+        <div class="col-12">{{ prize_form.submit(class="btn btn-primary") }}</div>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+      <h2 class="h5">提出された成果物</h2>
+      {% if submissions %}
+        <div class="list-group mb-4">
+          {% for submission in submissions %}
+            <article class="list-group-item">
+              <h3 class="h6">{{ submission.product_title }} <span class="text-secondary">— {{ submission.entrant_name }}</span></h3>
+              <p>{{ submission.summary }}</p>
+              <div class="d-flex flex-wrap gap-3">
+                {% if submission.repo_url %}<a href="{{ submission.repo_url }}" target="_blank" rel="noopener noreferrer">ソースコード</a>{% endif %}
+                {% if submission.demo_url %}<a href="{{ submission.demo_url }}" target="_blank" rel="noopener noreferrer">デモ</a>{% endif %}
+                {% if submission.slide_url %}<a href="{{ submission.slide_url }}" target="_blank" rel="noopener noreferrer">スライド</a>{% endif %}
+                {% if submission.video_url %}<a href="{{ submission.video_url }}" target="_blank" rel="noopener noreferrer">動画</a>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-secondary">成果物はまだ提出されていません。</p>
+      {% endif %}
+      {% if prizes and submissions %}
+        <h3 class="h6">受賞結果を登録</h3>
+        <form method="POST" action="{{ url_for('create_award', event_id=event.id) }}" class="row g-3">
+          {{ award_form.csrf_token }}
+          <div class="col-md-4">
+            <label for="award-prize" class="form-label">{{ award_form.prize_id.label.text }}</label>
+            {{ award_form.prize_id(id="award-prize", class="form-select") }}
+          </div>
+          <div class="col-md-5">
+            <label for="award-submission" class="form-label">{{ award_form.submission_id.label.text }}</label>
+            {{ award_form.submission_id(id="award-submission", class="form-select") }}
+          </div>
+          <div class="col-12">
+            <label for="award-comment" class="form-label">{{ award_form.comment.label.text }}</label>
+            {{ award_form.comment(id="award-comment", class="form-control", rows="2") }}
+          </div>
+          <div class="col-12">{{ award_form.submit(class="btn btn-primary") }}</div>
+        </form>
+      {% elif not prizes %}
+        <p class="text-secondary mb-0">受賞登録の前に賞を設定してください。</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card shadow-sm">
+    <div class="card-body p-4">
+      <h2 class="h5">登録済みの受賞結果</h2>
+      {% if winners %}
+        <ul class="list-group list-group-flush">
+          {% for winner in winners %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-3">
+              <span><strong>{{ winner.prize_title }}：</strong>{{ winner.product_title }}{% if winner.comment %} — {{ winner.comment }}{% endif %}</span>
+              <form method="POST" action="{{ url_for('delete_award', event_id=event.id, prize_id=winner.prize_id, submission_id=winner.submission_id) }}">
+                {{ action_form.csrf_token }}
+                <button class="btn btn-sm btn-outline-danger" type="submit">取消</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary mb-0">受賞結果はまだありません。</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if is_owner %}
+    <section class="card shadow-sm mt-4 border-danger">
+      <div class="card-body p-4">
+        <h2 class="h5 text-danger">大会を削除</h2>
+        <p>大会に紐づくエントリー、チーム、賞、提出物、受賞結果も削除されます。続行するには大会名を正確に入力してください。</p>
+        <form method="POST" action="{{ url_for('delete_taikai', event_id=event.id) }}" class="row g-2">
+          {{ delete_form.csrf_token }}
+          <div class="col-md-8">
+            <label for="confirm-event-title" class="visually-hidden">{{ delete_form.title.label.text }}</label>
+            {{ delete_form.title(id="confirm-event-title", class="form-control", placeholder=event.title) }}
+          </div>
+          <div class="col-md-4">{{ delete_form.submit(class="btn btn-danger") }}</div>
+        </form>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

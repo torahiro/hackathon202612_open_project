@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}大会を募集する{% endblock %}
+{% block content %}
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">HOST YOUR HACKATHON</p>
+      <h1>大会を募集する</h1>
+      <p>入力した内容は、ハッカソン一覧に「主催大会」として表示されます。</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">一覧に戻る</a>
+  </section>
+
+  {% if errors %}
+    <div class="alert alert-danger">
+      {% for error in errors %}<p class="mb-0">{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('hackathon_new') }}" class="card card-body">
+    {{ csrf_form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-12">
+        <label for="title" class="form-label">大会名（必須）</label>
+        <input id="title" name="title" class="form-control" value="{{ form.title }}" placeholder="例：学生AIハッカソン2027" required />
+      </div>
+      <div class="col-12">
+        <label for="gaiyou" class="form-label">概要（必須）</label>
+        <textarea id="gaiyou" name="gaiyou" class="form-control" rows="4" required>{{ form.gaiyou }}</textarea>
+      </div>
+      <div class="col-sm-4">
+        <label for="hizuke" class="form-label">開始日（必須）</label>
+        <input id="hizuke" name="hizuke" type="date" class="form-control" value="{{ form.hizuke }}" required />
+      </div>
+      <div class="col-sm-4">
+        <label for="zikann" class="form-label">開始時刻</label>
+        <input id="zikann" name="zikann" type="time" class="form-control" value="{{ form.zikann }}" />
+      </div>
+      <div class="col-sm-4">
+        <label for="demoday" class="form-label">発表日</label>
+        <input id="demoday" name="demoday" type="date" class="form-control" value="{{ form.demoday }}" />
+      </div>
+      <div class="col-sm-4">
+        <label for="event_format" class="form-label">開催形式（必須）</label>
+        <select id="event_format" name="event_format" class="form-select" required>
+          <option value="">選択してください</option>
+          <option value="online" {% if form.event_format == "online" %}selected{% endif %}>オンライン</option>
+          <option value="offline" {% if form.event_format == "offline" %}selected{% endif %}>オフライン</option>
+          <option value="hybrid" {% if form.event_format == "hybrid" %}selected{% endif %}>ハイブリッド</option>
+        </select>
+      </div>
+      <div class="col-sm-4">
+        <label for="theme" class="form-label">テーマ</label>
+        <input id="theme" name="theme" class="form-control" value="{{ form.theme }}" placeholder="例：地域課題" />
+      </div>
+      <div class="col-sm-4">
+        <label for="technologies" class="form-label">使用技術</label>
+        <input id="technologies" name="technologies" class="form-control" value="{{ form.technologies }}" placeholder="例：Python, Flask" />
+      </div>
+      <div class="col-12">
+        <label for="syou" class="form-label">賞・特典</label>
+        <input id="syou" name="syou" class="form-control" value="{{ form.syou }}" placeholder="例：最優秀賞 5万円（なければ空欄）" />
+      </div>
+    </div>
+    <div class="mt-4">
+      <button class="btn btn-primary" type="submit">この内容で募集する</button>
+    </div>
+  </form>
+{% endblock %}

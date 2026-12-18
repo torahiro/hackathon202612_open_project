@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.product_title }} — 継続開発作品{% endblock %}
+
+{% block content %}
+  <article class="card shadow-sm mx-auto" style="max-width: 860px;">
+    <div class="card-body p-4">
+      <a href="{{ url_for('public_project_gallery') }}" class="small">← 継続開発作品一覧に戻る</a>
+      <p class="small text-secondary mt-3 mb-2">{{ project.event_title }} · {{ project.entrant_name }}</p>
+      <h1 class="h2">{{ project.product_title }}</h1>
+      <p class="mt-3" style="white-space: pre-wrap;">{{ project.summary }}</p>
+      {% if project.awards %}
+        <p><strong>受賞:</strong> {{ project.awards }}</p>
+      {% endif %}
+
+      {% set links = [
+        ("ソースコード", project.repo_url),
+        ("デモ", project.demo_url),
+        ("発表スライド", project.slide_url),
+        ("紹介動画", project.video_url)
+      ] %}
+      {% if project.repo_url or project.demo_url or project.slide_url or project.video_url %}
+        <h2 class="h5 mt-4">作品へのリンク</h2>
+        <ul>
+          {% for label, url in links if url %}
+            <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </article>
+{% endblock %}

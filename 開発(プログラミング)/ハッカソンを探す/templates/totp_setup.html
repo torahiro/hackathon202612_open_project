@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}2段階認証の設定 — ハッカソン{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm mx-auto" style="max-width: 720px;">
+    <div class="card-body p-4">
+      <p class="eyebrow">SECURITY SETUP</p>
+      <h1 class="h3">2段階認証を設定</h1>
+      <p class="text-secondary">ログインを完了するため、認証アプリで6桁コードを受け取れるようにします。</p>
+
+      <ol class="setup-steps">
+        <li>
+          <strong>Google Authenticatorで「＋」をタップ</strong>
+          <span>「セットアップキーを入力」を選びます。</span>
+        </li>
+        <li>
+          <strong>次の内容を登録</strong>
+          <span>コード名は任意（例：Hackathon）、種類は「時間ベース」です。</span>
+          <code class="setup-key user-select-all">{{ secret }}</code>
+        </li>
+        <li>
+          <strong>表示された6桁コードを入力</strong>
+          <span>鍵ではなく、アプリが生成した数字を下の欄に入力してください。数字の間に空白は入れません。</span>
+        </li>
+      </ol>
+
+      <details class="mb-3">
+        <summary>セットアップ用URIを表示</summary>
+        <code class="d-block mt-2 text-break user-select-all">{{ totp_uri }}</code>
+      </details>
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          {% for errors in form.errors.values() %}
+            {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+          <label for="code" class="form-label">認証アプリに表示された6桁コード</label>
+          {{ form.code(id="code", class="form-control verification-input", inputmode="numeric", autocomplete="one-time-code", placeholder="例：123456") }}
+        </div>
+        {{ form.submit(class="btn btn-primary", value="認証して設定を完了") }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

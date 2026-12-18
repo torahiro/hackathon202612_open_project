@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+{# タブごとの画面。中身は templates/partials/ にある #}
+{% include "partials/now.html" %}
+{% include "partials/role.html" %}
+{% include "partials/meet.html" %}
+{% include "partials/hand.html" %}
+{% include "partials/todo.html" %}
+{% include "partials/dict.html" %}
+{% include "partials/line.html" %}
+
+<p class="empty" style="margin-top:28px">
+  記録はサーバーのデータベース(instance/baton.db)に保存され、同じサーバーを開いているメンバー全員で共有されます。
+  <span id="sync" aria-live="polite"></span>
+  <button class="ghost" id="reset">サンプルデータに戻す</button>
+</p>
+{% endblock %}

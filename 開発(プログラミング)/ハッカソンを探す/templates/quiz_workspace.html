@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}今日のチームクイズ — バトン{% endblock %}
+{% block body_class %}baton-workspace{% endblock %}
+{% block baton_workspace_id %}{{ team_id }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/base.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('baton_ui.static', filename='css/views.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='baton-theme.css') }}" />
+{% endblock %}
+
+{% block content %}
+  <p class="mb-3">
+    <a class="back-link" href="{{ url_for('baton_ui.games', team_id=team_id) }}">← ゲームコーナーに戻る</a>
+  </p>
+  <div class="baton-content">
+    <div class="wrap">
+      <header>
+        <p class="sub">DAILY TEAM QUIZ</p>
+        <h1>今日のチームクイズ</h1>
+        <p class="sub">ハッカソン・プログラミングの5問クイズ（{{ today }}）</p>
+      </header>
+
+      <section class="card mb-4">
+        <h2>遊び方</h2>
+        <p>5問に回答すると採点されます。1日1回の挑戦です。チームメンバーが全問回答するとランキングに表示されます。</p>
+      </section>
+
+      {% if completed %}
+        <section class="card mb-4" aria-labelledby="quiz-result-title">
+          <h2 id="quiz-result-title">あなたの結果：{{ score }} / {{ questions|length }}問正解</h2>
+          {% for question in questions %}
+            {% set submitted = answers_by_question.get(question.id) %}
+            <article class="card mb-3">
+              <h3>{{ loop.index }}. {{ question.question }}</h3>
+              <p>あなたの回答：{{ question.choices[submitted.choice_index] }}</p>
+              <p><strong>正解：{{ question.choices[question.correct_index] }}</strong></p>
+              <p class="mb-0">{{ question.explanation }}</p>
+            </article>
+          {% endfor %}
+        </section>
+      {% else %}
+        <form method="POST" action="{{ url_for('baton_ui.quiz', team_id=team_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ quiz_csrf_token }}">
+          {% for question in questions %}
+            <fieldset class="card mb-3">
+              <legend>{{ loop.index }}. {{ question.question }}</legend>
+              {% for choice in question.choices %}
+                <label class="d-flex align-items-start gap-2 mb-2">
+                  <input class="form-check-input mt-1" type="radio" name="question_{{ question.id }}" value="{{ loop.index0 }}" required>
+                  <span>{{ choice }}</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+          {% endfor %}
+          <button class="pri" type="submit">回答して採点する</button>
+        </form>
+      {% endif %}
+
+      <section class="card mt-4" aria-labelledby="quiz-rank-title">
+        <h2 id="quiz-rank-title">今日のチームランキング</h2>
+        {% if leaderboard %}
+          <ol class="dl">
+            {% for entry in leaderboard %}
+              <li><strong>{{ entry.name }}{% if entry.is_self %}（あなた）{% endif %}</strong> — {{ entry.score }} / {{ questions|length }}問正解</li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="empty">全問回答したメンバーがまだいません。</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% endblock %}

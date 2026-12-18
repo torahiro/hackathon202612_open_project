@@ -1,0 +1,49 @@
+<section class="view" id="v-meet" hidden>
+  <div class="grid">
+    <div>
+      <div class="facil" id="facil"></div>
+      <div class="timer" id="timer">
+        <div class="big" id="tm">00:00</div>
+        <div class="nw"><span id="tmlab">ミーティング前</span><b id="tmcur">アジェンダを確認して開始</b></div>
+        <div class="row">
+          <button class="pri" id="mstart">開始</button>
+          <button class="sec" id="mnext" disabled>次の議題</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>アジェンダ</h2>
+        <ul class="ag" id="ag"></ul>
+        <div class="row" style="margin-top:10px">
+          <input id="agt" placeholder="議題を追加(例:デモの担当決め)">
+          <select id="agm" aria-label="時間"><option value="3">3分</option><option value="5" selected>5分</option><option value="10">10分</option><option value="15">15分</option></select>
+          <button class="sec" id="agadd">追加</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>記録するのは3つだけ</h2>
+      <p class="hint">話しながら、決まったこと・やること・困っていることを一行で残します。</p>
+      <div class="kinds" id="kinds">
+        <button data-k="decide" aria-pressed="true">決定事項</button>
+        <button data-k="todo" aria-pressed="false">TODO</button>
+        <button data-k="block" aria-pressed="false">ブロッカー</button>
+      </div>
+      <form id="nform">
+        <div class="row">
+          <input id="ntext" placeholder="例:ログインはGoogle認証だけにする" autocomplete="off">
+          <select id="nwho" aria-label="担当"></select>
+          <button class="pri">記録</button>
+        </div>
+        <div class="dx" id="dx">
+          <input id="nwhy" placeholder="理由(例:パスワード管理を作る時間がない)" aria-label="理由">
+          <input id="nalt" placeholder="やめた案(例:メール+パスワード)" aria-label="やめた案">
+        </div>
+      </form>
+      <div class="similar" id="nsim" hidden></div>
+      <ul class="notes" id="notes"></ul>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button class="sec" id="mend">終了してタイムラインに保存</button>
+      </div>
+    </div>
+  </div>
+</section>

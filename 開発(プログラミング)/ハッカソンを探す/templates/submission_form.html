@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}成果物提出 — {{ event_title }}{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm mx-auto" style="max-width: 760px;">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-2">成果物提出</h1>
+      <p class="text-secondary">{{ event_title }} — エントリー #{{ entry_id }}</p>
+      {% if submission_closed %}
+        <div class="alert alert-warning">提出締切を過ぎているため、作品情報は閲覧のみ可能です。公開設定は変更できます。</div>
+      {% endif %}
+      {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+          入力内容を確認してください。
+          <ul class="mb-0">
+            {% for errors in form.errors.values() %}
+              {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+          <label for="product_title" class="form-label">{{ form.product_title.label.text }}</label>
+          {{ form.product_title(id="product_title", class="form-control", disabled=submission_closed) }}
+        </div>
+        <div class="mb-3">
+          <label for="summary" class="form-label">{{ form.summary.label.text }}</label>
+          {{ form.summary(id="summary", class="form-control", rows="5", disabled=submission_closed) }}
+        </div>
+        <div class="mb-3">
+          <label for="repo_url" class="form-label">{{ form.repo_url.label.text }}</label>
+          {{ form.repo_url(id="repo_url", class="form-control", type="url", disabled=submission_closed) }}
+        </div>
+        <div class="mb-3">
+          <label for="demo_url" class="form-label">{{ form.demo_url.label.text }}</label>
+          {{ form.demo_url(id="demo_url", class="form-control", type="url", disabled=submission_closed) }}
+        </div>
+        <div class="mb-3">
+          <label for="slide_url" class="form-label">{{ form.slide_url.label.text }}</label>
+          {{ form.slide_url(id="slide_url", class="form-control", type="url", disabled=submission_closed) }}
+        </div>
+        <div class="mb-3">
+          <label for="video_url" class="form-label">{{ form.video_url.label.text }}</label>
+          {{ form.video_url(id="video_url", class="form-control", type="url", disabled=submission_closed) }}
+        </div>
+        {% if not submission_closed %}
+          <div class="form-check mb-3">
+            {{ form.publish_publicly(class="form-check-input") }}
+            <label for="{{ form.publish_publicly.id }}" class="form-check-label">{{ form.publish_publicly.label.text }}</label>
+            <div class="form-text">
+              チェックした場合、作品名・概要・入力したリンク・チーム名・受賞情報が公開されます。個人名やメールアドレスは公開されません。
+            </div>
+          </div>
+          {{ form.submit(class="btn btn-primary") }}
+        {% endif %}
+      </form>
+      {% if submission_closed and submission_exists %}
+        <hr>
+        <h2 class="h5">作品一覧への公開設定</h2>
+        <p class="text-secondary">大会への提出内容は変更せず、作品一覧に載せるかどうかだけを切り替えます。</p>
+        <form method="POST" action="{{ url_for('update_submission_publication', entry_id=entry_id) }}">
+          {{ publication_form.csrf_token }}
+          <div class="form-check mb-3">
+            {{ publication_form.publish_publicly(class="form-check-input") }}
+            <label for="{{ publication_form.publish_publicly.id }}" class="form-check-label">{{ publication_form.publish_publicly.label.text }}</label>
+            <div class="form-text">
+              公開されるのは作品名・概要・入力したリンク・チーム名・受賞情報です。個人名やメールアドレスは公開されません。
+            </div>
+          </div>
+          {{ publication_form.submit(class="btn btn-primary") }}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

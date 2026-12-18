@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}プロフィール — ハッカソン{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm mx-auto" style="max-width: 720px;">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-4">プロフィール編集</h1>
+      <p class="text-secondary">ログインメールアドレス：{{ email }}</p>
+      <p class="beginner-note">
+        表示名・自己紹介・スキル・登録したリンクは、仲間を探すページで他の利用者に公開されます。
+        メールアドレスは公開されません。
+      </p>
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          {% for errors in form.errors.values() %}
+            {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+          <label for="name" class="form-label">{{ form.name.label.text }}</label>
+          {{ form.name(id="name", class="form-control") }}
+        </div>
+        <div class="mb-3">
+          <label for="bio" class="form-label">{{ form.bio.label.text }}</label>
+          {{ form.bio(id="bio", class="form-control", rows="4") }}
+        </div>
+        <div class="mb-3">
+          <label for="skills" class="form-label">{{ form.skills.label.text }}</label>
+          {{ form.skills(id="skills", class="form-control") }}
+        </div>
+        <div class="mb-3">
+          <label for="github_url" class="form-label">{{ form.github_url.label.text }}</label>
+          {{ form.github_url(id="github_url", class="form-control", type="url") }}
+        </div>
+        <div class="mb-3">
+          <label for="portfolio_url" class="form-label">{{ form.portfolio_url.label.text }}</label>
+          {{ form.portfolio_url(id="portfolio_url", class="form-control", type="url") }}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

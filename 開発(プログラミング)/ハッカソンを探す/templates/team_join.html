@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}招待コードで参加 — ハッカソン{% endblock %}
+
+{% block content %}
+  <div class="card shadow-sm mx-auto" style="max-width: 520px;">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-3">招待コードでチームに参加</h1>
+      <p class="text-secondary">チームリーダーから受け取った招待コードを入力してください。</p>
+      {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+          {% for errors in form.errors.values() %}
+            {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+          <label for="invite_code" class="form-label">{{ form.invite_code.label.text }}</label>
+          {{ form.invite_code(id="invite_code", class="form-control", maxlength="50") }}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

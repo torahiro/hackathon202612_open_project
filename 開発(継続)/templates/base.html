@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Revive{% endblock %} | ハッカソン作品を、使われるアプリへ</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="{{ url_for('index') }}">Revive<span>♻</span></a>
+  <nav>
+    {% if me %}
+      <a class="btn primary" href="{{ url_for('new_app') }}">＋ アプリを投稿</a>
+      <a href="{{ url_for('user_page', username=me.username) }}">@{{ me.username }}</a>
+      <a href="{{ url_for('logout') }}">ログアウト</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">ログイン</a>
+      <a class="btn primary" href="{{ url_for('register') }}">はじめる</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% with msgs = get_flashed_messages() %}
+    {% for m in msgs %}<p class="flash">{{ m }}</p>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

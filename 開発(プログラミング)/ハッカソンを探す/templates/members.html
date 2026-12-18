@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}仲間を探す — ハッカソン{% endblock %}
+
+{% block content %}
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">FIND PEOPLE</p>
+      <h1>プロフィールから仲間を探す</h1>
+      <p>名前・自己紹介・スキルで検索できます。気になる人のプロフィールを見て、チームの仲間を探しましょう。一覧は最大100人まで表示されます。</p>
+    </div>
+    {% if session.get("user_id") %}
+      <a class="btn btn-outline-primary" href="{{ url_for('edit_profile') }}">自分のプロフィールを編集</a>
+    {% endif %}
+  </section>
+
+  <aside class="beginner-note mb-4">
+    表示されるのは他の利用者の表示名・自己紹介・スキルです。メールアドレスは表示されません。
+  </aside>
+
+  <form method="GET" action="{{ url_for('member_directory') }}" class="search-panel mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col">
+        <label for="q" class="form-label">名前・自己紹介・スキル</label>
+        <input id="q" name="q" class="form-control" value="{{ query }}" placeholder="例：Python、デザイン、企画">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" type="submit">仲間を検索</button>
+      </div>
+    </div>
+  </form>
+
+  <section aria-labelledby="member-results-title">
+    <h2 class="h4 mb-3" id="member-results-title">メンバー候補（{{ members|length }}人）</h2>
+    {% if members %}
+      <div class="row g-3">
+        {% for member in members %}
+          <div class="col-12 col-md-6">
+            <article class="card team-card h-100">
+              <div class="card-body">
+                <h3 class="h5">
+                  <a href="{{ url_for('member_profile', member_id=member.id) }}">{{ member.name }}</a>
+                </h3>
+                {% if member.skills %}
+                  <p><strong>スキル：</strong>{{ member.skills }}</p>
+                {% endif %}
+                {% if member.bio %}
+                  <p class="mb-0">{{ member.bio|truncate(180) }}</p>
+                {% endif %}
+                <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('member_profile', member_id=member.id) }}">プロフィールを見る</a>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card">
+        <div class="card-body text-secondary">
+          該当するプロフィールがありません。検索語を変えてもう一度お試しください。
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

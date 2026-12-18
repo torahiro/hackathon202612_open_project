@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if app_id %}編集{% else %}投稿{% endif %}{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>{% if app_id %}アプリを編集{% else %}ハッカソン作品を投稿{% endif %}</h1>
+  <h3>*は必須項目です</h3>
+  <form class="form" method="post">
+    <label>アプリ名 *<input name="title" value="{{ v.title or '' }}" required maxlength="60"></label>
+    <label>ひとこと紹介 *<input name="summary" value="{{ v.summary or '' }}" required maxlength="140" placeholder="誰の、どんな困りごとを解決する?"></label>
+    <label>詳しい説明<textarea name="description" rows="6" placeholder="使い方、作った背景、今後やりたいこと、困っていること など">{{ v.description or '' }}</textarea></label>
+    <label>出場したハッカソン<input name="hackathon" value="{{ v.hackathon or '' }}" placeholder="例: 〇〇ハッカソン 2026"></label>
+    <label>使用技術(カンマ区切り)<input name="tech" value="{{ v.tech or '' }}" placeholder="Flask, SQLite, JavaScript"></label>
+    <fieldset class="deploy">
+      <legend>デプロイしたアプリ</legend>
+      <label>公開URL *<input type="url" name="demo_url" value="{{ v.demo_url or '' }}" required pattern="https?://.+" title="http:// または https:// で始まるURLを入力してください" placeholder="https://yourname.pythonanywhere.com"></label>
+    </fieldset>
+    <label>GithubリポジトリURL<input type="url" name="repo_url" value="{{ v.repo_url or '' }}" placeholder="https://github.com/..."></label>
+    <label>開発に役立つためのURL<input type="url" name="baton_url" value="{{ v.baton_url or '' }}" placeholder="http://127.0.0.1:5000/"></label>
+    <label>今の状態
+      <select name="status">
+        {% for k, label in STATUSES.items() %}
+          <option value="{{ k }}" {% if v.status == k %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn primary">{% if app_id %}保存{% else %}投稿する{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

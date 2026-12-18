@@ -1,0 +1,16 @@
+<section class="view" id="v-dict" hidden>
+  <div class="dgrid">
+    <div>
+      <div class="row" style="margin-bottom:12px"><input id="dq" placeholder="エラー文やキーワードで検索(例:CORS、ピン)" aria-label="辞書を検索"></div>
+      <div id="dlist"></div>
+    </div>
+    <form class="card" id="dform">
+      <h2>辞書に追加</h2>
+      <p class="hint">ブロッカーを解決したときと、引き継ぎに「ハマったこと」を書いたときは自動でここにたまります。手で足すこともできます。</p>
+      <label for="dp">困ったこと</label><input id="dp" placeholder="例:Flaskを再起動しても変更が反映されない">
+      <label for="ds">解決方法</label><textarea id="ds" placeholder="例:flask run --debug で自動リロードにする"></textarea>
+      <label for="dw">書いた人</label><select id="dw"></select>
+      <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="pri">追加</button></div>
+    </form>
+  </div>
+</section>

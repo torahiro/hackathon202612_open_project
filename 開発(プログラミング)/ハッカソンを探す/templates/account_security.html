@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}アカウントのセキュリティ — ハッカソン{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-4">アカウントのセキュリティ</h1>
+  <section class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+      <h2 class="h5">2段階認証</h2>
+      <p>認証アプリによる2段階認証は必須です。未使用のリカバリーコード：{{ recovery_count }}件</p>
+      <h3 class="h6">リカバリーコードを再発行</h3>
+      <p class="text-secondary">現在の認証コードを確認した後、古いリカバリーコードはすべて無効になります。</p>
+      <form method="POST" action="{{ url_for('regenerate_recovery_codes') }}" class="row g-2">
+        {{ verification_form.csrf_token }}
+        <div class="col-md-8">
+          <label for="recovery-verify-code" class="visually-hidden">{{ verification_form.code.label.text }}</label>
+          {{ verification_form.code(id="recovery-verify-code", class="form-control", placeholder="認証アプリの6桁コード") }}
+        </div>
+        <div class="col-md-4">{{ verification_form.submit(class="btn btn-outline-primary") }}</div>
+      </form>
+    </div>
+  </section>
+
+  <section class="card shadow-sm border-warning">
+    <div class="card-body p-4">
+      <h2 class="h5">認証アプリを再設定</h2>
+      <p>現在のパスワードを確認後、再ログインして新しい認証アプリを登録します。既存のリカバリーコードは無効になります。</p>
+      <form method="POST" action="{{ url_for('reset_totp') }}" class="row g-2">
+        {{ reset_form.csrf_token }}
+        <div class="col-md-8">
+          <label for="reset-password" class="visually-hidden">{{ reset_form.password.label.text }}</label>
+          {{ reset_form.password(id="reset-password", class="form-control", autocomplete="current-password") }}
+        </div>
+        <div class="col-md-4">{{ reset_form.submit(class="btn btn-warning") }}</div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

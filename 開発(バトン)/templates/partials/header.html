@@ -1,0 +1,26 @@
+<header class="wrap">
+  <p class="sub">迷ったら「いまの状況」から確認しましょう。記録はこのチームのメンバーだけに共有されます。</p>
+  <div class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="20" width="44" height="9" rx="4.5" transform="rotate(-28 24 24)" fill="#f7e463"/><circle cx="10" cy="34" r="6" fill="#4fc1c6"/><circle cx="38" cy="14" r="6" fill="#e8452c"/></svg>
+      <div>
+        <h1>バトン</h1>
+        <div class="sub" id="pname">読み込み中…</div>
+      </div>
+    </div>
+    <div class="meta">
+      <div class="mem" id="mem"></div>
+      <div class="clock"><span>提出まで</span><b id="left">--:--:--</b></div>
+      <a class="to-revive" href="{{ url_for('pages.to_revive') }}" target="_blank" rel="noopener" title="完成したアプリをReviveに投稿して、フィードバックをもらう">Reviveに投稿</a>
+    </div>
+  </div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-t="now" aria-selected="true">いまの状況</button>
+    <button role="tab" data-t="role" aria-selected="false">役割<span class="n" id="rn" hidden></span></button>
+    <button role="tab" data-t="meet" aria-selected="false">ミーティング</button>
+    <button role="tab" data-t="hand" aria-selected="false">引き継ぎ</button>
+    <button role="tab" data-t="todo" aria-selected="false">ブロッカー・TODO<span class="n" id="bn" hidden></span></button>
+    <button role="tab" data-t="dict" aria-selected="false">ハマりどころ辞書</button>
+    <button role="tab" data-t="line" aria-selected="false">タイムライン</button>
+  </nav>
+</header>
